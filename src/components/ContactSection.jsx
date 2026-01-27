@@ -136,7 +136,7 @@ export const ContactSection = () => {
                     href="mailto:codewithkinu@gmail.com"
                     className="text-sm sm:text-base font-medium hover:text-primary transition-colors"
                   >
-                    co@gmail.com
+                    munibahmad4735@gmail.com
                   </a>
                 </div>
               </div>
@@ -163,7 +163,7 @@ export const ContactSection = () => {
                 <div>
                   <p className="text-xs sm:text-sm text-muted-foreground">Location</p>
                   <span className="text-sm sm:text-base font-medium">
-                    KPK Peshawer
+                    pakistan/kpk/peshawer
                   </span>
                 </div>
               </div>
