@@ -98,6 +98,17 @@ export const TOOLS = [
   { layer: 'Visual effects', tone: 'plum', list: ['After Effects', 'Mocha Pro', 'SilhouetteFX', 'Photoshop', 'Blender', 'Rotoscoping', 'Compositing'] },
 ];
 
+/** How a project runs, in the order of the tour's pictures (src/three/icons.js). */
+export const STEPS = [
+  { stop: 'Your idea', title: 'You send me the project', body: 'A few lines are enough: what it is, who will use it, and anything you already have, like a sketch, an old site or an app you like.' },
+  { stop: 'Discussion', title: 'We talk it through', body: 'On a call or in chat. I ask what the software has to do on a normal working day, what matters most, and what your budget and deadline are.' },
+  { stop: 'Requirements', title: 'We agree it in writing', body: 'You get a list of every screen and feature, with the price and dates. Building starts once you have said yes to it.' },
+  { stop: 'Build', title: 'I start building', body: 'Database first, then the rules, then the screens. One person does all of it, so nothing gets lost being handed from one team to the next.' },
+  { stop: 'Feedback', title: 'You see it as it grows', body: 'I send working versions along the way, not only pictures. You try them, tell me what feels wrong, and I change it while it is still easy to change.' },
+  { stop: 'Delivery', title: 'It goes live', body: 'I test it, put it online or on your machines, and show you how to run it.' },
+  { stop: 'Revisions', title: 'If it’s not right, I fix it', body: 'Use it for real. Anything that doesn’t match what we agreed, I put right.' },
+];
+
 export const HISTORY = [
   { when: 'Dec 2025 to now', what: 'Backend developer, Softnetic Labs', note: 'REST APIs, sign-in and role-based access for client products, on Prisma, MongoDB and SQL.' },
   { when: '2023 to now', what: 'Freelance full-stack engineer', note: 'Fiverr Level 2 seller and direct clients. Point-of-sale systems, online stores, SaaS products, and an app taken through App Store review for a client in Romania.' },

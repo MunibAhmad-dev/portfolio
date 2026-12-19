@@ -1,5 +1,7 @@
 // The last thing on the page: one field of blocks, drawn in a single call, that is a sea, then a
-// tunnel through the stack's colours, then a name you can push about.
+// tunnel through the stack's colours, then a name you can push about. From there a tour turns
+// the sea into a map: a road with a stop for each step of a project, and the name's blocks
+// rebuilt as a picture at each one.
 //
 // Three.js owns the canvas, the vertex shader moves every block, and a GSAP timeline tied to the
 // scroll owns the numbers that the shader reads. Nothing is simulated, so it plays backwards too.
@@ -7,6 +9,7 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { loadSceneFonts } from './textures';
+import { ICONS, INKS } from './icons';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -17,12 +20,15 @@ const ZONE = 46; // length of one colour in the tunnel
 const NAME_W = 40;
 const NAME_AT = new THREE.Vector3(0, 10.5, -20);
 const FOV = 50;
+const STOP = 46; // from one stop of the tour to the next
+const PICTURE = 18; // size of a stop's picture
 
 const vertex = /* glsl */ `
-  attribute vec4 aCell;   // x across, row from the camera, kind (0 sea, 1 name), depth layer
-  attribute vec3 aTarget; // place in the name
+  attribute vec4 aCell;   // x across, row from the camera, kind (0 sea, 1 name)
+  attribute vec4 aTarget, aNext; // place in the picture it shows and the one it is turning into; w is size
+  attribute vec3 aInk, aInkNext;
   attribute vec4 aRand;
-  uniform float uTime, uTravel, uRoll, uTwist, uAmp, uZones, uForm, uBlast, uPush, uRing, uRingAmp, uStep, uFit, uLoose;
+  uniform float uTime, uTravel, uRoll, uTwist, uAmp, uZones, uForm, uBlast, uPush, uRing, uRingAmp, uStep, uFit, uLoose, uMorph, uRoad, uStart, uLift;
   uniform vec3 uPointer, uPalette[5];
   flat varying vec3 vX, vY, vZ, vColor;
   varying vec3 vLocal, vWorld;
@@ -72,6 +78,16 @@ const vertex = /* glsl */ `
       float beat = pow(0.5 + 0.5 * sin(depth * 0.42 + uTime * 2.2), 6.0);
       h += uZones * (step(0.9, chance.y) * (1.0 + chance.z * 4.2) + beat * 0.7);
 
+      // the tour: a road winding between round landings, level with the water
+      float s = -depth - 20.0 - uStart;
+      float on = uRoad * smoothstep(-9.0, -6.0, s) * smoothstep(LAST + 9.0, LAST + 6.0, s);
+      float lane = abs(x - 9.0 * sin(s * 3.14159 / STOP)) * 0.88;
+      float landing = length(vec2(x, s - clamp(floor(s / STOP + 0.5) * STOP, 0.0, LAST)));
+      float pad = on * smoothstep(8.2, 7.4, landing);
+      float road = on * max(smoothstep(2.0, 1.4, lane), pad);
+      h = mix(h, h * 0.45 - 0.6, uRoad);
+      h = mix(h, 0.9 + pad * 0.7 * step(landing, 6.2) + uPush * exp(-near * near / 26.0), road);
+
       // bend the flat sea round until its two edges meet overhead
       float r = RADIUS / max(uRoll, 0.004);
       float a = x / r;
@@ -86,12 +102,17 @@ const vertex = /* glsl */ `
       vec3 sea = mix(uPalette[4] * 0.16, uPalette[4], smoothstep(0.1, 0.55, crest));
       sea = mix(sea, uPalette[3], smoothstep(0.5, 0.8, crest));
       sea = mix(sea, uPalette[1], smoothstep(0.8, 0.96, crest));
+      sea = mix(sea, sea * 0.4 + uPalette[4] * 0.1, uRoad);
+      float been = smoothstep(1.0, -1.0, s - (uTravel - uStart) - 7.0 * step(landing, 8.2));
+      vec3 paint = mix(uPalette[0] * 0.75, uPalette[1], been);
+      paint = mix(paint, vec3(0.93, 0.9, 0.96), pad * step(landing, 6.2) * 0.8);
+      sea = mix(sea, paint, road);
       float zone = floor(-depth / ZONE);
       vec3 wall = uPalette[int(mod(zone, 5.0))] * (0.22 + 0.75 * chance.w * chance.w);
       float seam = smoothstep(0.035, 0.0, abs(fract(-depth / ZONE) - 0.5) * -1.0 + 0.5);
       vColor = mix(sea, wall, uZones);
       vColor = mix(vColor, vec3(1.0, 0.86, 0.5), uZones * seam);
-      own = uZones * (beat * 0.8 + seam * 1.1) + 0.25 * smoothstep(0.85, 1.0, crest) * (1.0 - uZones);
+      own = uZones * (beat * 0.8 + seam * 1.1) + 0.25 * smoothstep(0.85, 1.0, crest) * (1.0 - uZones) * (1.0 - uRoad) + road * 0.18;
     } else {
       // loose in the tunnel, then each block finds its own place in the name
       float t = clamp(uForm * 1.75 - aRand.x * 0.35 - (aTarget.x / NAME_W + 0.5) * 0.4, 0.0, 1.0);
@@ -99,7 +120,12 @@ const vertex = /* glsl */ `
       float a = aRand.y * TAU + uTime * 0.15 + uTwist * 12.0;
       float r = 5.5 + aRand.z * 12.0;
       vec3 loose = vec3(cos(a) * r, RADIUS + sin(a) * r, mod(aRand.w * LENGTH + uTravel * 1.25, LENGTH) - LENGTH + 14.0);
-      vec3 home = vec3(aTarget.xy * uFit, aTarget.z * uFit) + NAME_AT;
+      float m = clamp(uMorph * 1.6 - aRand.z * 0.6, 0.0, 1.0);
+      m = m * m * (3.0 - 2.0 * m);
+      float flight = sin(m * 3.14159);
+      vec4 place = mix(aTarget, aNext, m);
+      place.xyz += flight * (aRand.xyw - 0.5) * vec3(20.0, 14.0, 16.0);
+      vec3 home = place.xyz * uFit + NAME_AT + vec3(0.0, uLift, 0.0);
 
       vec3 away = normalize(aRand.yzw - vec3(0.5, 0.35, 0.3));
       float near = length(home.xy - uPointer.xy) / uFit;
@@ -108,11 +134,11 @@ const vertex = /* glsl */ `
         + vec3(normalize(home.xy - uPointer.xy + 0.001) * 1.1, -3.2 - 2.4 * aRand.x) * push * uFit;
       float arc = sin(t * 3.14159);
       at = mix(loose, placed, t) + vec3(0.0, arc * 3.0 * (aRand.y - 0.3), arc * 5.0 * aRand.z);
-      float tumble = (1.0 - t) * (uTime * (0.4 + aRand.x) + aRand.y * 9.0) + uBlast * (2.0 + 5.0 * aRand.z) + push * (aRand.w - 0.5) * 3.0;
+      float tumble = (1.0 - t) * (uTime * (0.4 + aRand.x) + aRand.y * 9.0) + uBlast * (2.0 + 5.0 * aRand.z) + push * (aRand.w - 0.5) * 3.0 + flight * (aRand.x * 6.0 - 1.0);
       turn = spinAbout(normalize(aRand.xyz - 0.45), tumble);
-      size = vec3(uStep * 0.93) * mix(0.8 * uLoose * step(0.76, aRand.x), uFit, t); // most wait unseen: a crowd of them reads as confetti
-      vColor = mix(aRand.z < 0.72 ? vec3(0.93, 0.9, 0.96) : uPalette[1], aCell.w < 0.5 ? vec3(0.93, 0.9, 0.96) : uPalette[1], smoothstep(0.35, 0.9, t));
-      own = aCell.w < 0.5 ? 0.22 : 0.3;
+      size = vec3(uStep * 0.93) * mix(0.8 * uLoose * step(0.76, aRand.x), uFit * place.w, t); // most wait unseen: a crowd of them reads as confetti
+      vColor = mix(aRand.z < 0.72 ? vec3(0.93, 0.9, 0.96) : uPalette[1], mix(aInk, aInkNext, m), smoothstep(0.35, 0.9, t));
+      own = 0.24;
     }
 
     vLocal = position * size;
@@ -214,14 +240,46 @@ function nameCells(word, columns, layers) {
   return { cells, step };
 }
 
+/** A tour picture as cells of the same size as the name's: [x, y, ink] for every filled square. */
+function pictureCells(paint, step) {
+  const k = 8;
+  const grid = Math.round(PICTURE / step);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = grid * k;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.scale(canvas.width / 100, canvas.width / 100);
+  paint(ctx);
+  const { data } = ctx.getImageData(0, 0, canvas.width, canvas.width);
+  const inks = INKS.map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)));
+  const cells = [];
+  for (let r = 0; r < grid; r++) {
+    for (let c = 0; c < grid; c++) {
+      // the colour covering most of the square, so a soft edge never turns into a third colour
+      const votes = new Array(inks.length).fill(0);
+      let empty = 0;
+      for (let y = 1; y < k; y += 2) {
+        for (let x = 1; x < k; x += 2) {
+          const i = ((r * k + y) * canvas.width + c * k + x) * 4;
+          if (data[i + 3] < 128) { empty += 1; continue; }
+          inks.forEach((ink, n) => { if (Math.abs(ink[0] - data[i]) + Math.abs(ink[1] - data[i + 1]) + Math.abs(ink[2] - data[i + 2]) < 12) votes[n] += 1; });
+        }
+      }
+      const most = Math.max(...votes);
+      if (empty <= 8 && most) cells.push([(c + 0.5 - grid / 2) * step, (grid / 2 - r - 0.5) * step, votes.indexOf(most)]);
+    }
+  }
+  return cells;
+}
+
 /**
  * @param canvas        where to draw
  * @param opts.section  the tall section whose scroll drives the timeline
  * @param opts.opening  words over the sea
  * @param opts.closing  words under the name
  * @param opts.reduced  visitor asked for less motion: the finished name, standing still
+ * @param opts.onLeave  the visitor scrolled away in the middle of a tour
  */
-export async function createFinale(canvas, { section, opening, closing, word = 'Munib', reduced = false, onReady }) {
+export async function createFinale(canvas, { section, opening, closing, word = 'Munib', reduced = false, onReady, onLeave }) {
   await loadSceneFonts();
   const coarse = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -235,33 +293,66 @@ export async function createFinale(canvas, { section, opening, closing, word = '
   const { cells, step } = nameCells(word, coarse ? 92 : 132, 3);
   const count = nx * nz + cells.length;
   const cell = new Float32Array(count * 4);
-  const target = new Float32Array(count * 3);
+  const letters = cells.length;
+  const sea = nx * nz;
+  const target = new Float32Array(count * 4);
+  const next = new Float32Array(count * 4);
+  const ink = new Float32Array(count * 3);
+  const inkNext = new Float32Array(count * 3);
   const rand = new Float32Array(count * 4);
   let seed = 7;
   const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (let i = 0; i < count; i++) {
     for (let k = 0; k < 4; k++) rand[i * 4 + k] = random();
-    if (i < nx * nz) cell.set([((i % nx) + 0.5) / nx - 0.5, Math.floor(i / nx), 0, 0], i * 4);
-    else {
-      const [x, y, z, layer] = cells[i - nx * nz];
-      cell.set([0, 0, 1, layer], i * 4);
-      target.set([x, y, z], i * 3);
-    }
+    cell.set(i < sea ? [((i % nx) + 0.5) / nx - 0.5, Math.floor(i / nx), 0, 0] : [0, 0, 1, 0], i * 4);
   }
+  const paints = INKS.map((hex) => new THREE.Color(hex).toArray());
+  // -1 is the name, the rest are the tour's pictures; worked out when first needed
+  const shapes = new Map();
+  const shuffled = cells.map((_, i) => [random(), i]).sort((a, b) => a[0] - b[0]).map((pair) => pair[1]);
+  function shapeOf(id) {
+    if (shapes.has(id)) return shapes.get(id);
+    const places = new Float32Array(letters * 4);
+    const colors = new Float32Array(letters * 3);
+    if (id < 0) cells.forEach(([x, y, z, layer], i) => { places.set([x, y, z, 1], i * 4); colors.set(paints[layer ? 1 : 0], i * 3); });
+    else {
+      const found = pictureCells(ICONS[id], step);
+      const deep = Math.min(4, Math.floor(letters / found.length));
+      for (let i = 0; i < letters; i++) {
+        const n = shuffled[i];
+        const [x, y, tone] = found[n % found.length];
+        const layer = Math.floor(n / found.length);
+        places.set([x, y, -layer * step, layer < deep ? 1 : 0], i * 4); // spare blocks shrink away
+        colors.set(paints[tone], i * 3);
+      }
+    }
+    const made = { places, colors };
+    shapes.set(id, made);
+    return made;
+  }
+  target.set(shapeOf(-1).places, sea * 4);
+  next.set(shapeOf(-1).places, sea * 4);
+  ink.set(shapeOf(-1).colors, sea * 3);
+  inkNext.set(shapeOf(-1).colors, sea * 3);
   const cube = new THREE.BoxGeometry(1, 1, 1);
   const geometry = new THREE.InstancedBufferGeometry();
   geometry.index = cube.index;
   geometry.setAttribute('position', cube.attributes.position);
   geometry.setAttribute('aCell', new THREE.InstancedBufferAttribute(cell, 4));
-  geometry.setAttribute('aTarget', new THREE.InstancedBufferAttribute(target, 3));
+  const live = Object.entries({ aTarget: [target, 4], aNext: [next, 4], aInk: [ink, 3], aInkNext: [inkNext, 3] }).map(([name, [array, width]]) => {
+    const attribute = new THREE.InstancedBufferAttribute(array, width).setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute(name, attribute);
+    return attribute;
+  });
   geometry.setAttribute('aRand', new THREE.InstancedBufferAttribute(rand, 4));
   geometry.instanceCount = count;
 
+  const mix = gsap.utils.interpolate;
   const color = (c) => new THREE.Color(c);
   const n = (v) => ({ value: v });
   const U = {
     uTime: n(0), uTravel: n(0), uRoll: n(0), uTwist: n(0), uAmp: n(1), uZones: n(0), uForm: n(0), uBlast: n(0), uPush: n(0),
-    uRing: n(0), uRingAmp: n(0), uStep: n(step), uFit: n(1), uLoose: n(0), uPointer: n(new THREE.Vector3(0, 200, 0)),
+    uRing: n(0), uRingAmp: n(0), uStep: n(step), uFit: n(1), uLoose: n(0), uMorph: n(0), uRoad: n(0), uStart: n(0), uLift: n(0), uPointer: n(new THREE.Vector3(0, 200, 0)),
     uPalette: n(['#cdb8e8', '#ffd21f', '#0f8f8c', '#d41243', '#7d1773'].map(color)), // the page's layers, in order
     uFog: n(color('#5a1156')), uNight: n(color('#210b27')), uGlow: n(color('#ffb51f')), uGlowAt: n(new THREE.Vector3()), uGlowPower: n(0), uHalo: n(0), uFar: n(70),
   };
@@ -270,7 +361,7 @@ export async function createFinale(canvas, { section, opening, closing, word = '
     uniforms: U,
     vertexShader: vertex,
     fragmentShader: fragment,
-    defines: { WIDTH: f(WIDTH), LENGTH: f(LENGTH), RADIUS: f(RADIUS), ZONE: f(ZONE), NAME_W: f(NAME_W), NX: f(nx), NZ: f(nz), NAME_AT: `vec3(${NAME_AT.toArray().map(f).join(',')})` },
+    defines: { WIDTH: f(WIDTH), LENGTH: f(LENGTH), RADIUS: f(RADIUS), ZONE: f(ZONE), NAME_W: f(NAME_W), STOP: f(STOP), LAST: f(STOP * (ICONS.length - 1)), NX: f(nx), NZ: f(nz), NAME_AT: `vec3(${NAME_AT.toArray().map(f).join(',')})` },
   });
   const blocks = new THREE.Mesh(geometry, material);
   blocks.frustumCulled = false;
@@ -333,24 +424,70 @@ export async function createFinale(canvas, { section, opening, closing, word = '
       .to(hand, { blast: 0, duration: 2.2, ease: 'elastic.out(1, 0.55)' }, reduced ? 1.2 : 1.15);
   }
 
+  /* ── the tour ── */
+  const T = { on: 0, at: 0, morph: 1, bank: 0 };
+  let showing = -1;
+  let touring = false;
+  let arrived = false;
+  /** Turn the blocks into another picture, from wherever they are now. */
+  function become(id) {
+    if (id === showing) return;
+    showing = id;
+    const { places, colors } = shapeOf(id);
+    for (let i = 0; i < letters; i++) {
+      const c = Math.min(1, Math.max(0, T.morph * 1.6 - rand[(sea + i) * 4 + 2] * 0.6));
+      const m = c * c * (3 - 2 * c); // the shader's own easing
+      for (let k = 0; k < 4; k++) { const j = (sea + i) * 4 + k; target[j] += (next[j] - target[j]) * m; next[j] = places[i * 4 + k]; }
+      for (let k = 0; k < 3; k++) { const j = (sea + i) * 3 + k; ink[j] += (inkNext[j] - ink[j]) * m; inkNext[j] = colors[i * 3 + k]; }
+    }
+    live.forEach((a) => { a.clearUpdateRanges(); a.addUpdateRange(sea * a.itemSize, letters * a.itemSize); a.needsUpdate = true; });
+    T.morph = 0;
+    gsap.to(T, { morph: 1, duration: reduced ? 0.01 : 1.7, ease: 'power1.inOut', overwrite: 'auto', onUpdate: wake });
+  }
+  /** Go to a stop, or back to the name with null. */
+  function tour(stop) {
+    const still = reduced ? 0.01 : 1;
+    const starting = stop !== null && !touring;
+    touring = stop !== null;
+    if (starting) { arrived = false; if (T.on < 0.05) T.at = -STOP * 0.6; }
+    gsap.to(T, { on: touring ? 1 : 0, duration: 1.4 * still, ease: 'power2.inOut', overwrite: 'auto', onUpdate: wake });
+    if (touring) {
+      const way = stop * STOP - T.at;
+      gsap.to(T, { at: stop * STOP, duration: 1.8 * still, ease: 'power2.inOut', overwrite: 'auto', onUpdate: wake });
+      if (!reduced) gsap.timeline().to(T, { bank: Math.sign(way) * (stop % 2 ? -0.05 : 0.05), duration: 0.9, ease: 'sine.inOut' }).to(T, { bank: 0, duration: 0.9, ease: 'sine.inOut' });
+    }
+    become(touring ? stop : -1);
+    wake();
+  }
+
   /* ── drawing ── */
   let clock = 0;
+  let drift = 0;
   let onScreen = false;
   let running = false;
   let shown = false;
   let slow = 0;
   let last = 0;
   let aspect = 1;
+  const fit = { name: 1, picture: 1 };
+  const size = { w: 1, h: 1 };
 
   function pose() {
-    camera.position.set(hand.x * 1.6 * (1 - S.roll * 0.6), S.y + hand.y * 0.8, S.z);
-    camera.lookAt(0, S.look, -22);
-    camera.rotateZ(S.bank);
+    camera.position.set(hand.x * 1.6 * (1 - S.roll * 0.6), mix(S.y, 15, T.on) + hand.y * 0.8, S.z);
+    camera.lookAt(0, mix(S.look, 8, T.on), -22);
+    camera.rotateZ(S.bank + T.bank);
+    // the picture stands beside the words on a wide screen, above them on a narrow one
+    const wide = aspect > 1.05;
+    camera.setViewOffset(size.w, size.h, wide ? -0.2 * size.w * T.on : 0, wide ? 0 : 0.17 * size.h * T.on, size.w, size.h);
     camera.updateMatrixWorld();
     ray.setFromCamera({ x: hand.x, y: hand.y }, camera);
     if (ray.ray.intersectPlane(wall, hit)) U.uPointer.value.copy(hit);
     U.uTime.value = clock;
-    U.uTravel.value = S.travel + clock * 2.2 * (reduced ? 0 : 1);
+    U.uStart.value = S.travel + drift;
+    U.uTravel.value = U.uStart.value + T.at * T.on;
+    U.uRoad.value = T.on; U.uMorph.value = T.morph;
+    U.uFit.value = mix(fit.name, fit.picture, T.on);
+    U.uLift.value = (3 + (PICTURE / 2) * fit.picture - NAME_AT.y) * T.on;
     U.uRoll.value = S.roll; U.uTwist.value = S.twist; U.uAmp.value = S.amp; U.uZones.value = S.zones;
     U.uForm.value = S.form; U.uLoose.value = S.loose; U.uFar.value = S.far; U.uGlowPower.value = S.glow;
     U.uHalo.value = S.halo;
@@ -360,7 +497,11 @@ export async function createFinale(canvas, { section, opening, closing, word = '
   function draw(_, delta) {
     if (!onScreen || document.hidden) { rest(); return; }
     const dt = Math.min(0.05, delta / 1000);
-    if (!reduced) clock += dt;
+    if (!reduced) { clock += dt; drift += dt * 2.2 * (1 - T.on); }
+    if (touring && trigger) {
+      if (film.progress() > 0.97) arrived = true;
+      else if (arrived && film.progress() < 0.9) { tour(null); onLeave?.(); }
+    }
     const k = 1 - Math.exp(-dt * 6);
     hand.x += (hand.tx - hand.x) * k;
     hand.y += (hand.ty - hand.y) * k;
@@ -371,7 +512,7 @@ export async function createFinale(canvas, { section, opening, closing, word = '
     last = performance.now();
     if (gap < 200) slow = gap > 28 ? slow + 1 : Math.max(0, slow - 0.5);
     if (slow > 20 && dpr > 0.7) { slow = 0; dpr = Math.max(0.7, dpr * 0.82); resize(); }
-    if (reduced && !knock.film?.isActive() && hand.push < 0.001 && Math.abs(hand.tx - hand.x) < 0.001) rest();
+    if (reduced && !knock.film?.isActive() && hand.push < 0.001 && T.morph === 1 && Math.abs(hand.tx - hand.x) < 0.001) rest();
   }
   function wake() { if (!running && onScreen) { running = true; last = 0; gsap.ticker.add(draw); } }
   function rest() { if (running) { running = false; gsap.ticker.remove(draw); } }
@@ -381,13 +522,15 @@ export async function createFinale(canvas, { section, opening, closing, word = '
     const h = canvas.clientHeight;
     if (!w || !h) return;
     aspect = w / h;
+    Object.assign(size, { w, h });
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     // the name spans the screen it is on
     const span = 2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * (15 - NAME_AT.z) * aspect;
-    U.uFit.value = Math.min(1, (span * 0.86) / NAME_W);
+    fit.name = Math.min(1, (span * 0.86) / NAME_W);
+    fit.picture = Math.min(aspect < 1.05 && h < 700 ? 0.58 : 1, (span * 0.74) / PICTURE); // short phones need the room for words
     wake();
   }
 
@@ -414,7 +557,7 @@ export async function createFinale(canvas, { section, opening, closing, word = '
 
   return {
     knock,
-    renderAt(p, t = 0) { trigger?.disable(false); film.progress(p); clock = t; pose(); renderer.render(scene, camera); },
+    tour,
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, dpr, count }),
     dispose() {
       rest();
@@ -423,7 +566,7 @@ export async function createFinale(canvas, { section, opening, closing, word = '
       film.kill();
       knock.film?.kill();
       restPush?.kill();
-      gsap.killTweensOf(hand);
+      gsap.killTweensOf([hand, T]);
       ro.disconnect(); io.disconnect(); late?.disconnect(); clearTimeout(late?.id);
       document.removeEventListener('visibilitychange', onVisible);
       section.removeEventListener('pointermove', onPointer);

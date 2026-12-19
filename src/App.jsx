@@ -10,6 +10,7 @@ export default function App() {
   const [tone, setTone] = useState('plum');
   const [solid, setSolid] = useState(false); // past the pinned stage, text scrolls under the bar
   const [atTop, setAtTop] = useState(true);
+  const [tourCall, setTourCall] = useState(0);
 
   // the bar takes its colour from whichever section is under it
   useEffect(() => {
@@ -36,8 +37,8 @@ export default function App() {
       <main>
         <Stage />
         <Details />
-        <Contact />
-        <Finale />
+        <Contact onTour={() => setTourCall((n) => n + 1)} />
+        <Finale tourCall={tourCall} />
       </main>
       <Analytics />
     </>

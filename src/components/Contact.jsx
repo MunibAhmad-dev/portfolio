@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 import { useEffect, useRef, useState } from 'react';
 import { ME } from '../content';
 
@@ -9,7 +10,7 @@ const CHECKS = {
 };
 
 /** Writing the message puts the machine back together: each finished field closes a layer. */
-export default function Contact() {
+export default function Contact({ onTour }) {
   const canvasRef = useRef(null);
   const machine = useRef(null);
   const [form, setForm] = useState({ name: '', email: '', message: '' });
@@ -85,6 +86,7 @@ export default function Contact() {
   return (
     <section id="contact" className="contact tone-plum" data-tone="plum" aria-labelledby="contact-title">
       <h2 id="contact-title">Tell me what you need built</h2>
+      <p className="contact-tour">First time hiring a developer? <button type="button" onClick={onTour}>See how a project runs</button></p>
       <div className="contact-grid">
         <div className="contact-machine"><canvas ref={canvasRef} aria-hidden="true" /></div>
         {sent ? (

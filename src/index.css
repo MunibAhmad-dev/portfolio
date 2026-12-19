@@ -76,7 +76,7 @@ p { text-wrap: pretty; }
 }
 .btn:active { transform: scale(.97); }
 .btn.solid { background: var(--yellow); color: var(--night); }
-.btn.line { box-shadow: inset 0 0 0 2px currentColor; }
+.btn.line { background: none; box-shadow: inset 0 0 0 2px currentColor; }
 .btn:disabled { opacity: .7; cursor: default; }
 @media (hover: hover) {
   .btn.solid:hover { background: #fff; }
@@ -177,6 +177,9 @@ p { text-wrap: pretty; }
 .contact-machine { height: clamp(380px, 64vh, 700px); min-width: 0; }
 .contact-machine canvas { width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
 .contact-machine canvas[data-ready] { opacity: 1; }
+.contact-tour { margin-top: 1.4rem; font-size: 1.2rem; }
+.contact-tour button { padding: 8px 0; background: none; border: 0; font-weight: 650; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.contact-tour button:hover { color: var(--yellow); }
 form { display: grid; gap: 20px; }
 .field label { display: block; font-weight: 600; margin-bottom: 8px; }
 .field :is(input, textarea) { width: 100%; padding: 15px 16px; background: #fff; color: var(--night); border: 0; border-radius: 12px; font-size: 1.1rem; line-height: 1.5; resize: vertical; }
@@ -202,6 +205,37 @@ footer a { padding: 10px 0; text-decoration: none; }
 .finale-opening p { margin-top: 1.2rem; max-width: 34rem; font-size: 1.2rem; }
 .finale-closing { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(24px, 6vh, 60px); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .finale-closing p { font-size: 1.2rem; font-weight: 550; }
+
+/* the tour: words beside the picture, the route along the bottom */
+.btn.plain { background: none; padding: 0 14px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.finale[data-tour='true'] :is(.finale-opening, .finale-closing) { visibility: hidden !important; }
+.finale-pin::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .8s; background: linear-gradient(90deg, rgb(33 11 39 / .8), rgb(33 11 39 / .55) 34%, transparent 56%); }
+.finale[data-tour='true'] .finale-pin::before { opacity: 1; }
+.tour { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: flex; flex-direction: column; justify-content: center; padding: 90px var(--gutter) 190px; animation: tour-in .6s .5s backwards; }
+.tour :is(a, button) { pointer-events: auto; }
+.tour-words { width: min(38vw, 33rem); animation: tour-in .5s .35s backwards; }
+.tour-count { font-weight: 600; color: var(--yellow); }
+.tour-words h3 { margin-top: .5rem; font-size: clamp(2rem, 3.6vw, 3.9rem); font-stretch: 115%; line-height: 1; letter-spacing: -0.025em; }
+.tour-words h3 + p { margin-top: 1.2rem; font-size: 1.2rem; }
+.tour .actions { margin-top: 2rem; }
+@keyframes tour-in { from { opacity: 0; } }
+
+.route { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 34px; height: 100px; }
+.route svg { position: absolute; inset: 0 0 auto; width: 100%; height: 48px; overflow: visible; }
+.route path { fill: none; stroke: rgb(255 255 255 / .35); stroke-width: 5px; vector-effect: non-scaling-stroke; }
+.route svg.done { transition: clip-path 1.6s cubic-bezier(.45, 0, .55, 1); }
+.route .done path { stroke: var(--yellow); }
+.route button { position: absolute; transform: translate(-50%, -22px); display: grid; justify-items: center; gap: 4px; min-width: 44px; padding: 0; background: none; border: 0; color: #fff; font-weight: 600; cursor: pointer; }
+.route i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 4px solid var(--night); background: var(--lavender); color: var(--night); font-style: normal; font-weight: 700; transition: background-color .3s .9s, transform .3s; }
+.route [data-been='true'] i { background: var(--yellow); }
+.route [aria-current] i { transform: scale(1.25); }
+.route button:hover i { background: #fff; transition-delay: 0s; }
+
+/* the same steps as a list, for browsers without WebGL */
+.steps { padding: clamp(80px, 14vh, 150px) var(--gutter); }
+.steps ol { counter-reset: step; margin-top: 3rem; display: grid; gap: 28px; max-width: 44rem; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 3.5rem 1fr; }
+.steps li::before { content: counter(step); grid-row: span 2; font: 800 2rem/1.1 var(--display); color: var(--yellow); }
 
 /* ── Narrow screens: machine above, words below ─────────────────────────── */
 
@@ -244,6 +278,19 @@ footer a { padding: 10px 0; text-decoration: none; }
   .finale-opening p { font-size: 1.08rem; }
   .finale-pin::after { background: linear-gradient(rgb(33 11 39 / .8), transparent 110px, transparent 58%, rgb(33 11 39 / .88) 88%); }
   .finale-closing { flex-direction: column; align-items: stretch; gap: 16px; }
+  .finale-closing .actions { flex-wrap: wrap; }
+  .finale-closing .btn { flex-basis: 100%; }
+  .finale-pin::before { background: linear-gradient(transparent 38%, rgb(33 11 39 / .88) 58%); }
+  .tour { justify-content: flex-end; padding-bottom: 108px; }
+  .tour-words { width: auto; max-width: 34rem; }
+  .tour-words h3 { font-size: clamp(1.6rem, 7.4vw, 3rem); }
+  .tour-words h3 + p { margin-top: .7rem; font-size: 1.05rem; line-height: 1.45; min-height: 5.8em; }
+  .tour .actions { margin-top: 1rem; gap: 8px; }
+  .tour .btn { flex: 0 1 auto; padding: 0 18px; min-height: 50px; }
+  .tour .btn.plain { margin-left: auto; padding: 0 4px; }
+  .route { bottom: 10px; height: 76px; }
+  .route span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .route i { width: 38px; height: 38px; }
 }
 
 /* short phones: one line each, so the machine keeps its room */
