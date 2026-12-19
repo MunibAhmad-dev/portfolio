@@ -10,7 +10,8 @@ const CHAPTERS = [
   { id: 'interface', tone: 'lavender', hold: 1.2, side: 'right', title: 'The part people touch', body: 'React and Next.js on the web, React Native on phones, Electron on the desktop. This screen comes from OsaTech, my point of sale for shops in Pakistan, where a cashier has to finish a bill without thinking about the software.' },
   { id: 'api', tone: 'yellow', hold: 1.1, side: 'left', title: 'The rules behind the tap', body: 'Node.js and TypeScript decide who may do what. Logins, roles and rate limits are checked on the server, and every sale carries its own key, so one sent twice is still saved once.' },
   { id: 'database', tone: 'teal', hold: 1.2, side: 'right', title: 'The record that has to be right', body: 'PostgreSQL, MongoDB or SQLite, depending on the job. Money is stored in whole paisas so it never rounds wrong, and sales made offline wait in line until the connection is back.' },
-  { id: 'devices', tone: 'paper', hold: 0.9, side: 'left', title: 'Then it ships, on every screen', body: 'Put the layers back together and you have a product: a desktop till, a website and a phone app sharing one set of records.' },
+  { id: 'security', tone: 'crimson', hold: 1.4, side: 'left', title: 'Then I try to break it', body: 'Before anything ships I go back through every layer looking for a way in: scripts slipped into a form, one user reading another’s records, a missing rate limit, a weak certificate. Finding it first is cheaper for everyone.' },
+  { id: 'devices', tone: 'paper', hold: 0.9, side: 'right', title: 'Then it ships, on every screen', body: 'Put the layers back together and you have a product: a desktop till, a website and a phone app sharing one set of records.' },
 ];
 
 export default function Stage() {
@@ -126,7 +127,7 @@ export default function Stage() {
             <span className="fit fit-does"><span>builds the</span> <span>whole stack</span></span>
           </h1>
           <div className="hero-foot">
-            <p>Full-stack engineer in Pakistan. I design, build and ship complete products on my own, from the database to the screen in someone’s hand.</p>
+            <p>Full-stack engineer and security researcher in Pakistan. I design, build, test and ship complete products on my own, from the database to the screen in someone’s hand.</p>
             <div className="actions">
               <a className="btn solid" href="#work">See my work</a>
               <a className="btn line" href="#contact">Start a project</a>

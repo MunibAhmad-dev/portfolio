@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { ME } from '../content';
 
-const LINKS = [['Work', '#work'], ['About', '#about'], ['Contact', '#contact']];
+const LINKS = [['Work', '#work'], ['Security', '#research'], ['About', '#about'], ['Contact', '#contact']];
 
 export default function Nav({ tone, atTop, solid }) {
   const [open, setOpen] = useState(false);

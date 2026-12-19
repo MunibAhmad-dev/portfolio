@@ -107,6 +107,8 @@ export default function Contact() {
         <a href={`tel:${ME.phone.replace(/\s/g, '')}`}>{ME.phone}</a>
         <a href={ME.github} target="_blank" rel="noreferrer">GitHub</a>
         <a href={ME.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+        <a href={ME.bugcrowd} target="_blank" rel="noreferrer">Bugcrowd</a>
+        <a href={ME.hackerone} target="_blank" rel="noreferrer">HackerOne</a>
         <a href={ME.instagram} target="_blank" rel="noreferrer">Instagram</a>
       </footer>
     </section>

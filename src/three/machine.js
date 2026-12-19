@@ -10,7 +10,7 @@ import * as T from './textures';
 import { studioEnvironment } from './studio';
 import {
   makeMaterials, buildInterface, buildApi, buildDatabase, buildChassis, buildRods,
-  buildStand, buildLaptop, buildPhone, buildDeck, CARD_H, LANE_IN, LANE_OUT,
+  buildScanner, buildStand, buildLaptop, buildPhone, buildDeck, CARD_H, LANE_IN, LANE_OUT,
 } from './models';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -20,7 +20,10 @@ const ease = (dt, rate) => 1 - Math.exp(-dt * rate);
 const rad = THREE.MathUtils.degToRad;
 const FOV = 26;
 
-export const DECK = 6; // the chapter in which the deck is on stage
+const DATABASE = 4;
+const SECURITY = 5; // the chapter in which the stack is inspected
+const DEVICES = 6; // ... in which it becomes a monitor
+export const DECK = 7; // ... in which the deck is on stage
 
 /* One camera stop per chapter. az/el: the angle it looks from, w/h: the size that must fit,
    side: which half of a wide screen the machine takes (the words take the other), y: the
@@ -31,9 +34,14 @@ const SHOTS = [
   { az: 22, el: 41, w: 7.0, h: 5.4, side: -1, turn: -16, y: [-13, -12, -10, -0.2] },
   { az: -28, el: 48, w: 7.2, h: 5.2, side: 1, turn: 14, y: [-13, -10, -0.2, 9] },
   { az: 24, el: 33, w: 7.2, h: 5.4, side: -1, turn: -14, y: [-11, -0.7, 9, 12] },
-  { az: -15, el: 9, w: 10.2, h: 5.9, side: 1, turn: 8, y: [-1.2, -0.74, 0.26, 0.86] },
+  { az: -27, el: 21, w: 9.5, h: 7.9, side: 1, turn: 10, y: [-2.95, -1.75, 0.3, 1.95] },
+  { az: 15, el: 9, w: 10.2, h: 5.9, side: -1, turn: -8, y: [-1.2, -0.74, 0.26, 0.86] },
   { az: -25, el: 11, w: 6.7, h: 6.5, side: 1, turn: 0, y: [-1.2, -0.74, 0.26, 0.86] },
 ];
+
+// where the inspection gate starts and stops, just outside the open stack
+const GATE_TOP = 3.1;
+const GATE_END = -4.15;
 
 /**
  * @param canvas       target canvas (transparent; the page paints the backdrop)
@@ -84,8 +92,10 @@ export async function createMachine(canvas, { reduced = false, covers = [], lapt
   devices.add(stack);
   scene.add(devices);
 
-  let stand, book, phone, deck;
+  let stand, book, phone, deck, scanner;
   if (!solo) {
+    scanner = buildScanner(M, layers);
+    devices.add(scanner.gate);
     stand = buildStand(M);
     const blank = T.blank();
     book = buildLaptop(M, blank);
@@ -158,7 +168,8 @@ export async function createMachine(canvas, { reduced = false, covers = [], lapt
   const frameFor = (shot, index) => {
     if (solo) return { cx: 0.5, cy: 0.5, fw: 0.86, fh: 0.86 };
     if (index === 0) return slot;
-    if (narrow) return { cx: 0.5, cy: index === DECK ? 0.335 : 0.315, fw: index === 5 ? 0.86 : 0.92, fh: 0.46 };
+    if (narrow && index === SECURITY) return { cx: 0.5, cy: 0.295, fw: 0.92, fh: 0.38 }; // the gate needs air below it
+    if (narrow) return { cx: 0.5, cy: index === DECK ? 0.335 : 0.315, fw: index === DEVICES ? 0.86 : 0.92, fh: 0.46 };
     return { cx: 0.5 + shot.side * 0.23, cy: index === DECK ? 0.53 : 0.5, fw: 0.5, fh: 0.84 };
   };
 
@@ -200,14 +211,16 @@ export async function createMachine(canvas, { reduced = false, covers = [], lapt
     const near = (n) => (i === n ? 1 - e : i + 1 === n ? e : 0); // 1 while chapter n is on stage
 
     /* layers: each starts a little after its neighbour, so a move ripples through the stack. They
-       leave from the top and come back from the bottom, or they would pass through each other. */
+       leave from the top and come back from the bottom, or they would pass through each other;
+       the final closing is done in step. */
+    const order = (k) => (i === DATABASE ? k : i === SECURITY ? 0 : 3 - k);
     const shut = [0, 0, 0, 0];
     layers.forEach((g, k) => {
-      let y = lerp(A.y[k], B.y[k], smooth(0, 1, trans * 1.24 - (i === 4 ? k : 3 - k) * 0.08));
+      let y = lerp(A.y[k], B.y[k], smooth(0, 1, trans * 1.24 - order(k) * 0.08));
       if (solo) {
         const gap = [0, 1.15, 1.0, 1.0];
         for (let n = 1; n <= k; n++) shut[k] += gap[n] * (1 - locks[3 - n]);
-        y = SHOTS[5].y[k] + shut[k] - 1.2 * (1 - (locks[0] + locks[1] + locks[2]) / 3);
+        y = SHOTS[DEVICES].y[k] + shut[k] - 1.2 * (1 - (locks[0] + locks[1] + locks[2]) / 3);
       }
       if (intro < 1) { const t = clamp(intro * 1.6 - k * 0.2); y += (1 - t) ** 3 * (7 + k * 1.5); }
       g.position.y = y;
@@ -218,7 +231,7 @@ export async function createMachine(canvas, { reduced = false, covers = [], lapt
       layers.forEach((g, k) => { g.position.y += Math.sin(clock * 0.9 + k * 0.7) * 0.05 * breathe; });
     }
     rods.position.y = layers[0].position.y + 0.1;
-    const close = 1 - clamp(near(2) + near(3) + near(4)); // out of the way while one layer fills the view
+    const close = 1 - clamp(near(2) + near(3) + near(DATABASE)); // out of the way while one layer fills the view
     rods.visible = close > 0.02;
     rods.children.forEach((c) => c.scale.set(close, 1, close));
     rods.scale.y = Math.max(0.1, layers[3].position.y - rods.position.y + 0.08);
@@ -234,6 +247,22 @@ export async function createMachine(canvas, { reduced = false, covers = [], lapt
     /* database: the cards part and the sale's record stands up */
     const open = solo ? 0 : i === 4 ? smooth(0.1, 0.5, hold) * (1 - smooth(0, 0.4, trans)) : 0;
     db.pose(open, clock, reduced ? 0 : near(4) * 0.9 + near(1) * 0.6 + (solo ? 0.5 : 0));
+
+    /* security: a gate of light travels down the stack, and each layer it has passed puts out a
+       tag naming what was tested there, its lamp turning once the check is done */
+    if (scanner) {
+      const run = reduced ? 0.5 : i === SECURITY ? smooth(0, 1, clamp((hold - 0.03) / 0.8)) * 0.35 + clamp((hold - 0.03) / 0.8) * 0.65 : 0;
+      const y = lerp(GATE_TOP, GATE_END, run);
+      const enter = i === DATABASE ? 1 - smooth(0.45, 1, trans) : 0;
+      scanner.gate.position.y = y + enter * 8;
+      scanner.gate.scale.setScalar(Math.max(0.001, 1 - smooth(-3.4, GATE_END, y))); // folds away under the chassis
+      scanner.sheet.material.opacity = 0.3 * (1 - enter);
+      scanner.gate.visible = near(SECURITY) > 0.02 && y > GATE_END + 0.01;
+      scanner.tags.forEach((tag, k) => {
+        const past = i !== SECURITY ? 0 : reduced ? 2 : layers[k].position.y - y;
+        tag.pose(smooth(0.05, 0.95, past) * (1 - smooth(0, 0.3, trans)), smooth(0.9, 1.3, past));
+      });
+    }
 
     /* the sale itself */
     const flow = reduced ? 0 : solo ? smooth(0.2, 1, spin / (Math.PI * 2)) * (spinGoal - spin > 0.02 ? 1 : 0.7) : clamp(near(1) + near(2) * (narrow ? 0 : 0.9) + near(3) + near(4));
@@ -263,8 +292,8 @@ export async function createMachine(canvas, { reduced = false, covers = [], lapt
 
     /* devices: the closed stack tips up on a stand, laptop and phone come in beside it */
     if (!solo) {
-      const up = i === 4 ? smooth(0.3, 1, trans) : i >= 5 ? 1 : 0;
-      const leave = i === 5 ? smooth(0, 0.85, trans) : i > 5 ? 1 : 0;
+      const up = i === SECURITY ? smooth(0.3, 1, trans) : i >= DEVICES ? 1 : 0;
+      const leave = i === DEVICES ? smooth(0, 0.85, trans) : i > DEVICES ? 1 : 0;
       stack.rotation.x = up * (Math.PI / 2 - 0.1);
       stack.position.y = up * 0.95;
       devices.position.y = leave * 12;
@@ -280,7 +309,7 @@ export async function createMachine(canvas, { reduced = false, covers = [], lapt
       floor.visible = up > 0.6;
 
       /* deck: the front screen tips forward and drops away, the rest step up */
-      const come = i === 5 ? smooth(0.15, 1, trans) : i >= DECK ? 1 : 0;
+      const come = i === DEVICES ? smooth(0.15, 1, trans) : i >= DECK ? 1 : 0;
       deck.group.visible = come > 0;
       if (come > 0) {
         const n = Math.floor(d);

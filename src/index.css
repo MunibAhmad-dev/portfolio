@@ -1,11 +1,12 @@
 /* Every layer of the machine owns a colour, and the page uses the same one wherever that layer
-   comes up: lavender for interface, yellow for API, teal for database. */
+   comes up: lavender for interface, yellow for API, teal for database, crimson for security. */
 :root {
   --plum: #7d1773;
   --night: #210b27;
   --lavender: #cdb8e8;
   --yellow: #ffd21f;
   --teal: #0d7474;
+  --crimson: #d41243;
   --paper: #f2edf6;
   --white: #ffffff;
 
@@ -43,6 +44,7 @@ p { text-wrap: pretty; }
 .tone-lavender { background: var(--lavender); color: var(--night); }
 .tone-yellow { background: var(--yellow); color: var(--night); }
 .tone-teal { background: var(--teal); color: #fff; }
+.tone-crimson { background: var(--crimson); color: #fff; }
 .tone-paper { background: var(--paper); color: var(--night); }
 .tone-white { background: var(--white); color: var(--night); }
 
@@ -78,7 +80,7 @@ p { text-wrap: pretty; }
 .btn:disabled { opacity: .7; cursor: default; }
 @media (hover: hover) {
   .btn.solid:hover { background: #fff; }
-  .btn.line:hover { background: #fff; color: var(--plum); box-shadow: none; }
+  .btn.line:hover { background: #fff; color: var(--night); box-shadow: none; }
 }
 
 /* ── The stage ──────────────────────────────────────────────────────────────
@@ -131,6 +133,14 @@ p { text-wrap: pretty; }
 .open li:last-child { border-bottom: 2px solid var(--night); }
 .open li a { font-family: var(--display); font-weight: 800; font-stretch: 110%; font-size: 1.4rem; line-height: 1.2; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .open li a:hover { color: var(--plum); }
+
+/* ── Security research ──────────────────────────────────────────────────── */
+
+.research { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 6vw, 110px); padding: clamp(80px, 15vh, 160px) var(--gutter); align-items: start; }
+.research p { max-width: 38rem; }
+.research .lead { font-size: clamp(1.35rem, 2vw, 1.75rem); line-height: 1.35; font-weight: 500; }
+.research .lead + p { margin-top: 1.4rem; }
+.research .actions { margin-top: 2.2rem; flex-wrap: wrap; }
 
 /* ── About ──────────────────────────────────────────────────────────────── */
 
@@ -208,7 +218,7 @@ footer a { padding: 10px 0; text-decoration: none; }
   .job h3 { font-size: clamp(1.7rem, 7.4vw, 2.6rem); }
   .job p { margin-top: .7rem; }
 
-  .open, .about, .stratum, .reviews, .contact-grid { grid-template-columns: 1fr; }
+  .open, .research, .about, .stratum, .reviews, .contact-grid { grid-template-columns: 1fr; }
   .stratum { gap: 12px; }
   .open li { grid-template-columns: 1fr; gap: 6px; }
   .portrait { position: static; max-height: none; max-width: 26rem; }

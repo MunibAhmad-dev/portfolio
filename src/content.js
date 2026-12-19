@@ -8,6 +8,8 @@ export const ME = {
   github: 'https://github.com/MunibAhmad-dev',
   linkedin: 'https://www.linkedin.com/in/munibahmadvfx',
   instagram: 'https://www.instagram.com/munibahmadvfx',
+  bugcrowd: 'https://bugcrowd.com/h/munibahmadvfx',
+  hackerone: 'https://hackerone.com/anonvfx?type=user',
   form: 'https://formspree.io/f/xwpbojaj',
 };
 
@@ -87,10 +89,13 @@ export const OPEN_SOURCE = [
 ];
 
 export const TOOLS = [
-  { layer: 'Interface', tone: 'lavender', list: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'React Native', 'Electron', 'Flutter', 'Three.js'] },
-  { layer: 'API', tone: 'yellow', list: ['Node.js', 'Express', 'REST', 'JWT', 'Zod', 'WebSockets', 'TanStack Query'] },
+  { layer: 'Interface', tone: 'lavender', list: ['React', 'Next.js', 'TypeScript', 'Vite', 'Tailwind CSS', 'shadcn/ui', 'GSAP', 'Three.js', 'React Three Fiber', 'WordPress', 'WooCommerce'] },
+  { layer: 'Phone and desktop', tone: 'paper', list: ['React Native', 'Flutter', 'Dart', 'Electron', 'Offline licensing'] },
+  { layer: 'API', tone: 'yellow', list: ['Node.js', 'Express', 'REST', 'JWT', 'Clerk', 'Zod', 'WebSockets', 'Resend'] },
   { layer: 'Database', tone: 'teal', list: ['PostgreSQL', 'MongoDB', 'SQLite', 'Supabase', 'Prisma'] },
-  { layer: 'Everything else', tone: 'night', list: ['Git', 'Vercel', 'Python', 'Java', 'C++', 'After Effects', 'Claude Code'] },
+  { layer: 'Security', tone: 'crimson', list: ['Burp Suite', 'OWASP ZAP', 'Nmap', 'Wireshark', 'Semgrep', 'Postman', 'OWASP Top 10', 'Source code review', 'TLS and header checks'] },
+  { layer: 'Servers and code', tone: 'night', list: ['Linux', 'Docker', 'Nginx', 'Certbot', 'Vercel', 'Git', 'Bash', 'PowerShell', 'C', 'C++', 'Java', 'Python', 'Pandas', 'OpenCV', 'Claude Code'] },
+  { layer: 'Visual effects', tone: 'plum', list: ['After Effects', 'Mocha Pro', 'SilhouetteFX', 'Photoshop', 'Blender', 'Rotoscoping', 'Compositing'] },
 ];
 
 export const HISTORY = [

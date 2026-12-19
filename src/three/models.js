@@ -275,6 +275,48 @@ export function buildRods(M) {
   return group;
 }
 
+/* ── Security: the gate the stack is inspected by ────────────────────────── */
+
+/** In layer order, from the chassis up: what gets tested there. */
+const CHECKS = ['TLS and headers', 'Exposed records', 'Access control', 'Script injection'];
+const TAG_W = 2.75;
+const TAG_D = 0.62;
+
+export function buildScanner(M, layers) {
+  const gate = new THREE.Group();
+  const w = W + 1.1;
+  const d = D + 1.5;
+  const ring = roundedShape(w, d, 0.5);
+  ring.holes.push(roundedShape(w - 0.36, d - 0.36, 0.36));
+  const geo = new THREE.ExtrudeGeometry(ring, { depth: 0.1, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 12 });
+  geo.rotateX(-Math.PI / 2);
+  gate.add(new THREE.Mesh(geo, M.shell));
+  const sheet = lying(w - 0.36, d - 0.36, 0.36, new THREE.MeshBasicMaterial({ color: '#ffd21f', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, toneMapped: false }));
+  gate.add(at(sheet, 0, 0.06, 0));
+
+  // each tag is a drawer in its layer's front edge that slides out, then hangs to face you
+  const waiting = new THREE.Color('#ffd21f');
+  const passed = new THREE.Color('#12a594');
+  const tags = layers.map((layer, k) => {
+    const g = new THREE.Group();
+    g.add(at(plate(TAG_W, TAG_D, 0.1, 0.1, M.shell), 0, 0, TAG_D / 2));
+    const word = lying(TAG_W - 0.62, TAG_D - 0.06, 0.02, inked(T.decal(TAG_W - 0.62, TAG_D - 0.06, CHECKS[k], { color: '#210b27', size: 76, align: 'left' })));
+    g.add(at(word, 0.24, 0.104, TAG_D / 2));
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 12), new THREE.MeshBasicMaterial({ color: waiting, toneMapped: false }));
+    g.add(at(lamp, -TAG_W / 2 + 0.3, 0.1, TAG_D / 2));
+    layer.add(g);
+    return {
+      pose(out, done) {
+        g.visible = out > 0.01;
+        g.position.set(1.5, 0.08, D / 2 - TAG_D - 0.05 + Math.min(1, out * 1.6) * (TAG_D + 0.07));
+        g.rotation.x = Math.max(0, out - 0.5) * 2 * 1.05;
+        lamp.material.color.lerpColors(waiting, passed, done);
+      },
+    };
+  });
+  return { gate, sheet, tags };
+}
+
 /* ── Devices ─────────────────────────────────────────────────────────────── */
 
 export function buildStand(M) {

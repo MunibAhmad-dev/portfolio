@@ -1,4 +1,4 @@
-import { HISTORY, OPEN_SOURCE, TOOLS } from '../content';
+import { HISTORY, ME, OPEN_SOURCE, TOOLS } from '../content';
 
 const REVIEWS = 115;
 const FIVE_STAR = 102;
@@ -16,6 +16,18 @@ export default function Details() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section id="research" className="research tone-crimson" data-tone="crimson" aria-labelledby="research-title">
+        <h2 id="research-title">I also test what other people build</h2>
+        <div>
+          <p className="lead">Web apps and APIs, checked against the OWASP Top 10: sign-in, access control, script injection, rate limits, TLS and security headers.</p>
+          <p>I only test with the owner’s permission or inside a published bug bounty scope, and what I find goes to them privately, with steps to reproduce it and a way to fix it. Alongside that I’m studying Windows internals and reverse engineering in C and C++.</p>
+          <div className="actions">
+            <a className="btn solid" href={ME.bugcrowd} target="_blank" rel="noreferrer">Bugcrowd</a>
+            <a className="btn line" href={ME.hackerone} target="_blank" rel="noreferrer">HackerOne</a>
+          </div>
+        </div>
       </section>
 
       <section id="about" className="about tone-white" data-tone="white" aria-labelledby="about-title">
