@@ -18,6 +18,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const ease = (dt, rate) => 1 - Math.exp(-dt * rate);
 const rad = THREE.MathUtils.degToRad;
+const breath = () => new Promise((r) => setTimeout(r)); // lets the page scroll between heavy steps
 const FOV = 26;
 
 const DATABASE = 4;
@@ -62,7 +63,9 @@ export async function createMachine(canvas, { reduced = false, covers = [], lapt
   let dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.6 : 1.8);
 
   const scene = new THREE.Scene();
+  await breath();
   scene.environment = studioEnvironment(renderer);
+  await breath();
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 120);
   const M = makeMaterials();
   // decoded off the main thread and sent to the GPU one per frame, so scrolling never waits
@@ -81,8 +84,11 @@ export async function createMachine(canvas, { reduced = false, covers = [], lapt
 
   /* ── the set ── */
   const ui = buildInterface(M);
+  await breath();
   const api = buildApi(M);
+  await breath();
   const db = buildDatabase(M);
+  await breath();
   const chassis = buildChassis(M);
   const rods = buildRods(M);
   const layers = [chassis.group, db.group, api.group, ui.group];
@@ -426,6 +432,12 @@ export async function createMachine(canvas, { reduced = false, covers = [], lapt
   }
   function schedule() { if (!raf && onScreen && !document.hidden) raf = requestAnimationFrame(frame); }
   function wake() { restless = 12; schedule(); }
+
+  // shaders build on the driver's own threads, and the drawn textures go to the GPU one by one
+  await renderer.compileAsync(scene, camera);
+  const maps = new Set();
+  scene.traverse((o) => [].concat(o.material ?? []).forEach((m) => { if (m.map) maps.add(m.map); }));
+  for (const map of maps) { renderer.initTexture(map); await breath(); }
 
   const onPointer = (ev) => {
     if (reduced || ev.pointerType === 'touch') return;

@@ -4,6 +4,7 @@ import Nav from './components/Nav';
 import Stage from './components/Stage';
 import Details from './components/Details';
 import Contact from './components/Contact';
+import Finale from './components/Finale';
 
 export default function App() {
   const [tone, setTone] = useState('plum');
@@ -18,7 +19,8 @@ export default function App() {
       raf = 0;
       const under = sections.filter((s) => s.getBoundingClientRect().top <= 36).at(-1);
       setTone(under?.dataset.tone ?? 'plum');
-      setSolid(document.getElementById('work').getBoundingClientRect().top < 0);
+      const finale = document.getElementById('finale');
+      setSolid(document.getElementById('work').getBoundingClientRect().top < 0 && !(finale?.getBoundingClientRect().top <= 2));
       setAtTop(scrollY < innerHeight * 0.4);
     };
     const queue = () => { if (!raf) raf = requestAnimationFrame(read); };
@@ -35,6 +37,7 @@ export default function App() {
         <Stage />
         <Details />
         <Contact />
+        <Finale />
       </main>
       <Analytics />
     </>

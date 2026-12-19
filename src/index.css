@@ -188,6 +188,21 @@ form .btn { justify-self: start; }
 footer { display: flex; flex-wrap: wrap; gap: 6px 32px; margin-top: clamp(40px, 8vh, 90px); font-weight: 600; }
 footer a { padding: 10px 0; text-decoration: none; }
 
+/* ── Finale: a pinned film the scroll plays ─────────────────────────────── */
+
+.finale { position: relative; height: calc(var(--vh) * 6.5); }
+.finale-pin { position: sticky; top: 0; height: var(--vh); overflow: hidden; touch-action: pan-y; }
+.finale canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
+.finale[data-scene='ready'] canvas { opacity: 1; }
+/* shade under the menu and the closing words, whatever colour is passing */
+.finale-pin::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(33 11 39 / .8), transparent 130px, transparent 72%, rgb(33 11 39 / .85)); }
+.finale-opening, .finale-closing { z-index: 1; }
+.finale-opening { position: absolute; top: 14vh; left: var(--gutter); right: var(--gutter); }
+.finale-opening h2 { font-size: clamp(2.2rem, 5vw, 5.4rem); font-stretch: 125%; max-width: 15ch; }
+.finale-opening p { margin-top: 1.2rem; max-width: 34rem; font-size: 1.2rem; }
+.finale-closing { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(24px, 6vh, 60px); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.finale-closing p { font-size: 1.2rem; font-weight: 550; }
+
 /* ── Narrow screens: machine above, words below ─────────────────────────── */
 
 @media (max-width: 899px), (max-aspect-ratio: 105/100) {
@@ -225,6 +240,10 @@ footer a { padding: 10px 0; text-decoration: none; }
   .history li { grid-template-columns: 1fr; gap: 2px; }
   .tally { grid-template-columns: repeat(23, 1fr); }
   .contact-machine { height: 44vh; }
+  .finale-opening h2 { font-size: clamp(2rem, 9vw, 4rem); }
+  .finale-opening p { font-size: 1.08rem; }
+  .finale-pin::after { background: linear-gradient(rgb(33 11 39 / .8), transparent 110px, transparent 58%, rgb(33 11 39 / .88) 88%); }
+  .finale-closing { flex-direction: column; align-items: stretch; gap: 16px; }
 }
 
 /* short phones: one line each, so the machine keeps its room */
@@ -235,6 +254,9 @@ footer a { padding: 10px 0; text-decoration: none; }
   .fit-name span { font-size: inherit !important; }
   .fit-does { font-stretch: 75%; font-size: calc(var(--m) * .1043); }
   .fit-does span { font-size: inherit !important; }
+  .finale-opening { top: 80px; }
+  .finale-opening h2 { font-size: 1.8rem; }
+  .finale-opening p { margin-top: .8rem; font-size: 1rem; }
 }
 
 @media (max-width: 640px) {
@@ -259,6 +281,10 @@ footer a { padding: 10px 0; text-decoration: none; }
 .stage[data-scene='failed'] .work { padding-top: 220px; }
 
 @media (prefers-reduced-motion: reduce) {
+  .finale { height: var(--vh); }
+  .finale-opening { top: 96px; }
+  .finale-opening h2 { font-size: clamp(1.4rem, 2.6vw, 2.6rem); max-width: none; }
+  .finale-opening p { display: none; } /* it describes a flight that does not take off */
   html { scroll-behavior: auto; }
   * { transition-duration: .01ms !important; }
 }
