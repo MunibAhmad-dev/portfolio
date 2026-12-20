@@ -9,6 +9,12 @@ const CHECKS = {
   message: (v) => (v.trim().length >= 10 ? '' : 'Write at least a sentence about what you need.'),
 };
 
+const WAYS = {
+  whatsapp: { app: 'WhatsApp', label: 'Send on WhatsApp', href: (f) => `https://wa.me/${ME.phone.replace(/\D/g, '')}?text=${encodeURIComponent(written(f))}` },
+  email: { app: 'your email app', label: 'Send by email', href: (f) => `mailto:${ME.email}?subject=${encodeURIComponent(`Project for you, from ${f.name.trim()}`)}&body=${encodeURIComponent(written(f))}` },
+};
+const written = (f) => `${f.message.trim()}\n\n${f.name.trim()}\n${f.email.trim()}`;
+
 /** Writing the message puts the machine back together: each finished field closes a layer. */
 export default function Contact({ onTour }) {
   const canvasRef = useRef(null);
@@ -16,6 +22,7 @@ export default function Contact({ onTour }) {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | sending | sent | failed
+  const [opened, setOpened] = useState(''); // the app the message was handed to, if it was
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -60,6 +67,13 @@ export default function Contact({ onTour }) {
     setErrors(found);
     const first = Object.keys(found).find((k) => found[k]);
     if (first) { e.target.elements[first].focus(); return; }
+    const way = WAYS[e.nativeEvent.submitter?.value];
+    if (way) {
+      if (way === WAYS.email) window.location.href = way.href(form);
+      else window.open(way.href(form), '_blank', 'noopener');
+      setOpened(way.app);
+      return;
+    }
     setStatus('sending');
     try {
       const res = await fetch(ME.form, {
@@ -99,7 +113,12 @@ export default function Contact({ onTour }) {
             {field('name', 'Your name', { autoComplete: 'name' })}
             {field('email', 'Your email', { type: 'email', autoComplete: 'email' })}
             {field('message', 'What are you building?', { rows: 4 }, 'textarea')}
-            <button className="btn solid" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending' : 'Send message'}</button>
+            <div className="send">
+              {ME.form && <button className="btn solid" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending' : 'Send message'}</button>}
+              <button className={`btn ${ME.form ? 'line' : 'solid'}`} type="submit" value="whatsapp">{WAYS.whatsapp.label}</button>
+              {!ME.form && <button className="btn line" type="submit" value="email">{WAYS.email.label}</button>}
+            </div>
+            {opened && <p role="status">Your message is written out in {opened}. Press send there and it reaches me. If nothing opened, write to <a href={`mailto:${ME.email}`}>{ME.email}</a>.</p>}
             {status === 'failed' && <p className="error" role="alert">The message didn’t send. Check your connection and try again, or email me at <a href={`mailto:${ME.email}`}>{ME.email}</a>.</p>}
           </form>
         )}

@@ -44,6 +44,7 @@ function Credits({ credits, clients, quotes }) {
       <section className="credits tone-night" data-tone="night" aria-labelledby="credits-title">
         <h2 id="credits-title">Credited on IMDb</h2>
         <ul className="films">{credits.map((c) => <li key={c.title}><b>{c.title}</b> <span>{c.year}</span></li>)}</ul>
+        <a className="btn line" href={ME.imdb} target="_blank" rel="noreferrer">See my IMDb page</a>
         <dl className="clients">{clients.map(([who, where, what]) => <div key={who}><dt>{who}, {where}</dt><dd>{what}</dd></div>)}</dl>
       </section>
       <section className="said tone-chroma" data-tone="chroma" aria-labelledby="said-title">

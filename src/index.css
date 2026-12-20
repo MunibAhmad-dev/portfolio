@@ -190,6 +190,7 @@ p { text-wrap: pretty; }
 .contact-tour { margin-top: 1.4rem; font-size: 1.2rem; }
 .contact-tour button { padding: 8px 0; background: none; border: 0; font-weight: 650; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .contact-tour button:hover { color: var(--yellow); }
+.send { display: flex; flex-wrap: wrap; gap: 12px; }
 form { display: grid; gap: 20px; }
 .field label { display: block; font-weight: 600; margin-bottom: 8px; }
 .field :is(input, textarea) { width: 100%; padding: 15px 16px; background: #fff; color: var(--night); border: 0; border-radius: 12px; font-size: 1.1rem; line-height: 1.5; resize: vertical; }
@@ -341,6 +342,7 @@ footer a { padding: 10px 0; text-decoration: none; }
 .films { margin-top: clamp(28px, 5vh, 56px); }
 .films li { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: clamp(14px, 2.4vh, 26px) 0; border-top: 2px solid rgb(255 255 255 / .22); }
 .films li:last-child { border-bottom: 2px solid rgb(255 255 255 / .22); }
+.films + .btn { margin-top: clamp(24px, 4vh, 40px); }
 .films b { font: 800 clamp(1.7rem, 5vw, 5.4rem) / .98 var(--display); font-stretch: 118%; letter-spacing: -0.03em; }
 .films span { font-size: clamp(1.1rem, 1.6vw, 1.6rem); font-weight: 600; color: var(--yellow); }
 .clients { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(24px, 3vw, 48px); margin-top: clamp(36px, 6vh, 64px); }
