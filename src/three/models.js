@@ -25,12 +25,12 @@ export function makeMaterials() {
   };
 }
 
-const at = (o, x, y, z) => { o.position.set(x, y, z); return o; };
-const rbox = (w, h, d, r, mat) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), mat);
-const printed = (map) => new THREE.MeshBasicMaterial({ map, toneMapped: false });
-const inked = (map) => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false });
+export const at = (o, x, y, z) => { o.position.set(x, y, z); return o; };
+export const rbox = (w, h, d, r, mat) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), mat);
+export const printed = (map) => new THREE.MeshBasicMaterial({ map, toneMapped: false });
+export const inked = (map) => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false });
 
-function roundedShape(w, d, r) {
+export function roundedShape(w, d, r) {
   const s = new THREE.Shape();
   const x = -w / 2;
   const y = -d / 2;
@@ -43,7 +43,7 @@ function roundedShape(w, d, r) {
 }
 
 /** Plate lying flat, rounded in plan with a softened edge. Underside at y = 0. */
-function plate(w, d, h, r, mat) {
+export function plate(w, d, h, r, mat) {
   const b = Math.min(0.035, h / 4);
   const s = roundedShape(w - b * 2, d - b * 2, r);
   const g = new THREE.ExtrudeGeometry(s, { depth: h - b * 2, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 4, curveSegments: 12 });
@@ -53,7 +53,7 @@ function plate(w, d, h, r, mat) {
 }
 
 /** Flat picture with rounded corners, facing +z. */
-function picture(w, h, r, mat) {
+export function picture(w, h, r, mat) {
   const g = new THREE.ShapeGeometry(roundedShape(w, h, r), 8);
   const p = g.attributes.position;
   const uv = g.attributes.uv;
@@ -61,7 +61,7 @@ function picture(w, h, r, mat) {
   return new THREE.Mesh(g, mat);
 }
 /** The same picture lying face up. */
-function lying(w, d, r, mat) {
+export function lying(w, d, r, mat) {
   const m = picture(w, d, r, mat);
   m.rotation.x = -Math.PI / 2;
   return m;

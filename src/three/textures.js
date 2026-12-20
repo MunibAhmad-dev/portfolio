@@ -20,7 +20,7 @@ export async function loadSceneFonts() {
   await Promise.race([wait, new Promise((r) => setTimeout(r, 2000))]);
 }
 
-function surface(w, h) {
+export function surface(w, h) {
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -31,7 +31,7 @@ function surface(w, h) {
   return { ctx, texture, w, h };
 }
 
-function text(ctx, str, x, y, { size = 24, weight = 500, color = INK, align = 'left', font = SANS, stretch = 'normal' } = {}) {
+export function text(ctx, str, x, y, { size = 24, weight = 500, color = INK, align = 'left', font = SANS, stretch = 'normal' } = {}) {
   ctx.fontStretch = stretch;
   ctx.font = `${weight} ${size}px ${font}`;
   ctx.fillStyle = color;
@@ -40,7 +40,7 @@ function text(ctx, str, x, y, { size = 24, weight = 500, color = INK, align = 'l
   ctx.fillText(str, x, y);
 }
 
-function box(ctx, x, y, w, h, r, fill) {
+export function box(ctx, x, y, w, h, r, fill) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
   ctx.fillStyle = fill;
@@ -48,7 +48,7 @@ function box(ctx, x, y, w, h, r, fill) {
 }
 
 /** A panel w × d units, drawn at `k` pixels per unit. `paint` gets pixel sizes. */
-function panel(w, d, paint, k = 300) {
+export function panel(w, d, paint, k = 300) {
   const s = surface(Math.round(w * k), Math.round(d * k));
   paint(s.ctx, s.w, s.h);
   s.texture.needsUpdate = true;

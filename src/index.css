@@ -144,14 +144,21 @@ p { text-wrap: pretty; }
 
 /* ── About ──────────────────────────────────────────────────────────────── */
 
-.about { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 6vw, 110px); padding: clamp(80px, 15vh, 170px) var(--gutter); align-items: start; }
+/* The face is pinned behind the words for the whole section, plus one empty screen at the end
+   for it to blow away across. */
+.about { position: relative; display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 6vw, 110px); padding: clamp(80px, 15vh, 170px) var(--gutter) calc(var(--vh) * 1.35); align-items: start; }
+.face { position: absolute; inset: 0; }
+.face canvas { position: sticky; top: 0; width: 100%; height: var(--vh); opacity: 0; transition: opacity .5s; -webkit-mask-image: linear-gradient(transparent 40px, #000 130px); mask-image: linear-gradient(transparent 40px, #000 130px); }
+.face[data-scene='ready'] canvas { opacity: 1; }
+.face[data-scene='failed'] { position: static; height: 100%; }
+.about:has(.face[data-scene='failed']) { padding-bottom: clamp(80px, 15vh, 170px); }
 .portrait { position: sticky; top: 100px; width: 100%; height: auto; max-height: calc(100vh - 140px); object-fit: cover; object-position: 50% 20%; border-radius: 20px; background: var(--lavender); }
-.about-words { max-width: 46rem; }
+.about-words { position: relative; z-index: 1; grid-column: 2; max-width: 46rem; }
 .about p { margin-top: 1.2rem; max-width: 38rem; }
 .about .lead { margin-top: 1.8rem; font-size: clamp(1.35rem, 2vw, 1.75rem); line-height: 1.35; font-weight: 500; }
 .history { margin-top: clamp(40px, 7vh, 72px); }
-.history li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 24px; padding: 22px 0; border-top: 2px solid var(--paper); }
-.history .when { font-weight: 600; color: var(--plum); line-height: 1.6; }
+.history li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 24px; padding: 22px 0; border-top: 2px solid rgb(255 255 255 / .22); }
+.history .when { font-weight: 600; color: var(--yellow); line-height: 1.6; }
 .history p { margin-top: .4rem; font-size: 1.05rem; }
 
 /* ── Tools: the machine's layers again, as strata ───────────────────────── */
@@ -270,6 +277,10 @@ footer a { padding: 10px 0; text-decoration: none; }
   .open, .research, .about, .stratum, .reviews, .contact-grid { grid-template-columns: 1fr; }
   .stratum { gap: 12px; }
   .open li { grid-template-columns: 1fr; gap: 6px; }
+  .about { padding-top: 0; padding-bottom: clamp(64px, 10vh, 110px); }
+  .face { position: relative; inset: auto; height: calc(var(--vh) * 2); margin-inline: calc(var(--gutter) * -1); }
+  .face[data-scene='failed'] { height: auto; margin: 64px 0 0; }
+  .about-words { grid-column: 1; }
   .portrait { position: static; max-height: none; max-width: 26rem; }
   .history li { grid-template-columns: 1fr; gap: 2px; }
   .tally { grid-template-columns: repeat(23, 1fr); }
@@ -328,10 +339,16 @@ footer a { padding: 10px 0; text-decoration: none; }
 .stage[data-scene='failed'] .work { padding-top: 220px; }
 
 @media (prefers-reduced-motion: reduce) {
+  .about { padding-bottom: clamp(80px, 15vh, 170px); }
+  .face { max-height: 100%; }
   .finale { height: var(--vh); }
   .finale-opening { top: 96px; }
   .finale-opening h2 { font-size: clamp(1.4rem, 2.6vw, 2.6rem); max-width: none; }
   .finale-opening p { display: none; } /* it describes a flight that does not take off */
   html { scroll-behavior: auto; }
   * { transition-duration: .01ms !important; }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 899px), (prefers-reduced-motion: reduce) and (max-aspect-ratio: 105/100) {
+  .face:not([data-scene='failed']) { height: var(--vh); }
 }

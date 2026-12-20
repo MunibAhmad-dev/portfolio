@@ -1,3 +1,4 @@
+import Portrait from './Portrait';
 import { HISTORY, ME, OPEN_SOURCE, TOOLS } from '../content';
 
 const REVIEWS = 115;
@@ -30,8 +31,8 @@ export default function Details() {
         </div>
       </section>
 
-      <section id="about" className="about tone-white" data-tone="white" aria-labelledby="about-title">
-        <img className="portrait" src="/munib.webp" width="900" height="1107" alt="Munib Ahmad" loading="lazy" />
+      <section id="about" className="about tone-night" data-tone="night" aria-labelledby="about-title">
+        <Portrait />
         <div className="about-words">
           <h2 id="about-title">One person, start to finish</h2>
           <p className="lead">I like owning a product from the first database table to the installer a shopkeeper double-clicks.</p>
