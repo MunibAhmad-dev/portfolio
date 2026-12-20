@@ -70,7 +70,7 @@ const vertex = /* glsl */ `
     vec3 n = aNormal;
     n.xz = turn(uTurn) * n.xz;
     float lit = max(0.0, dot(n, normalize(vec3(0.6 + uPointer.x * uPush, 0.5 + uPointer.y * uPush * 0.5, 0.75))));
-    tone *= 0.5 + 0.72 * lit + pow(lit, 14.0) * 0.22; // lit like a sculpture, so it reads as round
+    tone *= 0.58 + 0.72 * lit + pow(lit, 14.0) * 0.22; // lit like a sculpture, so it reads as round
     tone += vec3(1.0, 0.56, 0.02) * pow(max(0.0, dot(n, vec3(0.97, 0.22, 0.0))), 3.0) * 0.5; // a warm edge
     tone += vec3(0.66, 0.02, 0.28) * pow(max(0.0, dot(n, vec3(-0.97, 0.22, 0.0))), 3.0) * 0.6; // and a cool one
     float scan = exp(-pow((p.y + 1.6 - mod(uTime * 0.42, 5.2)) / 0.03, 2.0)) * t * (1.0 - min(1.0, gone));
@@ -253,7 +253,7 @@ export async function createPortrait(canvas, { track, reduced = false, onReady }
     points.scale.setScalar(size.wide ? Math.min(0.94, (span * camera.aspect * 0.4) / 1.56) : Math.min(0.94, (span * camera.aspect * 0.92) / 1.56));
     camera.setViewOffset(w, h, size.wide ? w * 0.27 : 0, size.wide ? -h * 0.025 : -h * 0.02, w, h);
     U.uAspect.value = camera.aspect;
-    U.uDot.value = h * dpr * 0.0105 * points.scale.x * (coarse ? 1.25 : 1);
+    U.uDot.value = h * dpr * 0.0118 * points.scale.x * (coarse ? 1.25 : 1);
     wake();
   }
 

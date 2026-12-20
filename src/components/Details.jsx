@@ -1,4 +1,5 @@
 import Portrait from './Portrait';
+import { Go } from './Go';
 import { HISTORY, ME, OPEN_SOURCE, TOOLS } from '../content';
 
 const REVIEWS = 115;
@@ -37,7 +38,7 @@ export default function Details() {
           <h2 id="about-title">One person, start to finish</h2>
           <p className="lead">I like owning a product from the first database table to the installer a shopkeeper double-clicks.</p>
           <p>I have a computer science degree from UET and have freelanced since 2023. The clearest example of how I work is OsaTech: a desktop till, a cloud backend, a web admin and a phone app, each built by me and all reading the same records.</p>
-          <p>I also take on VFX compositing, so I care about how things move and how they are lit. This page is those two jobs meeting.</p>
+          <p>I also do <Go className="text-link" to="/vfx">visual effects for film</Go>, so I care about how things move and how they are lit. This page is those two jobs meeting.</p>
           <ol className="history">
             {HISTORY.map((h) => (
               <li key={h.what}>

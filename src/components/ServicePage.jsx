@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import gsap from 'gsap';
-import { SERVICES } from '../services';
+import { PAGES, VFX } from '../services';
 import { ME, OPEN_SOURCE, PROJECTS } from '../content';
 import { Go } from './Go';
 
@@ -13,6 +13,7 @@ const WORLDS = {
   desktop: () => import('../three/worlds/desktop'),
   security: () => import('../three/worlds/security'),
   'system-design': () => import('../three/worlds/system-design'),
+  vfx: () => import('../three/worlds/vfx'),
 };
 const HOLD = 1.5; // how many extra screens a stop stays pinned
 const STAY = 8.5; // seconds a stop gets when the tour plays itself
@@ -22,7 +23,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function ServicePage() {
   const { slug } = useParams();
-  const service = SERVICES.find((s) => s.id === slug);
+  const service = PAGES.find((s) => s.id === slug);
   return service ? <Service key={slug} service={service} /> : <Missing />;
 }
 
@@ -31,8 +32,25 @@ function Missing() {
     <section className="missing tone-plum" data-tone="plum">
       <h1>There is no page here</h1>
       <p>The address may have a typo, or the page has moved. These ones exist:</p>
-      <ul>{[['/', 'Home'], ...SERVICES.map((s) => [`/${s.id}`, s.menu])].map(([to, t]) => <li key={to}><Go to={to}>{t}</Go></li>)}</ul>
+      <ul>{[['/', 'Home'], ...PAGES.map((s) => [`/${s.id}`, s.menu])].map(([to, t]) => <li key={to}><Go to={to}>{t}</Go></li>)}</ul>
     </section>
+  );
+}
+
+/** Where the work has been seen, who it was for, and what they said. */
+function Credits({ credits, clients, quotes }) {
+  return (
+    <>
+      <section className="credits tone-night" data-tone="night" aria-labelledby="credits-title">
+        <h2 id="credits-title">Credited on IMDb</h2>
+        <ul className="films">{credits.map((c) => <li key={c.title}><b>{c.title}</b> <span>{c.year}</span></li>)}</ul>
+        <dl className="clients">{clients.map(([who, where, what]) => <div key={who}><dt>{who}, {where}</dt><dd>{what}</dd></div>)}</dl>
+      </section>
+      <section className="said tone-chroma" data-tone="chroma" aria-labelledby="said-title">
+        <h2 id="said-title">From clients on Fiverr</h2>
+        <ul>{quotes.map(([words, who, where]) => <li key={who}><blockquote>{words}</blockquote><p>{who}, {where}</p></li>)}</ul>
+      </section>
+    </>
   );
 }
 
@@ -46,7 +64,7 @@ function Service({ service }) {
   const [state, setState] = useState('loading'); // loading | ready | failed
   const [now, setNow] = useState(0); // the stop on stage; 0 is the title, -1 is past the end
   const [playing, setPlaying] = useState(false);
-  const [acted, setActed] = useState(false);
+  const [acted, setActed] = useState(0); // the stop whose own button is pressed, 0 for none
 
   /* ── the 3D world, led by the scroll ── */
   useEffect(() => {
@@ -174,12 +192,12 @@ function Service({ service }) {
     };
   }, [halt]);
 
-  const act = () => { world.current?.act(!acted); setActed(!acted); };
+  const act = (n) => { world.current?.act(acted !== n, n); setActed(acted === n ? 0 : n); };
   const work = service.work.map((n) => PROJECTS.find((p) => p.name === n));
   const extra = OPEN_SOURCE.find((o) => o.name === service.extra);
-  const next = SERVICES[(SERVICES.indexOf(service) + 1) % SERVICES.length];
+  const next = PAGES[(PAGES.indexOf(service) + 1) % PAGES.length];
   const on = now > 0;
-  const testing = id === 'security';
+  const say = { makes: 'What I can build for you', tools: 'Built with', ask: 'Tell me what you need built', ...service.say };
 
   return (
     <>
@@ -204,7 +222,7 @@ function Service({ service }) {
               <div className="copy">
                 <h2>{s.title}</h2>
                 <p>{s.body}</p>
-                {s.act && state === 'ready' && <button type="button" className="btn line" aria-pressed={acted} onClick={act}>{s.act[acted ? 1 : 0]}</button>}
+                {s.act && state === 'ready' && <button type="button" className="btn line" aria-pressed={acted === i + 1} onClick={() => act(i + 1)}>{s.act[acted === i + 1 ? 1 : 0]}</button>}
               </div>
             </div>
           </section>
@@ -229,8 +247,9 @@ function Service({ service }) {
       )}
 
       <div data-solid className="after">
+        {service.credits && <Credits {...service} />}
         <section className="makes tone-white" data-tone="white" aria-labelledby="makes-title">
-          <h2 id="makes-title">{testing ? 'What I can check for you' : 'What I can build for you'}</h2>
+          <h2 id="makes-title">{say.makes}</h2>
           <dl>{service.makes.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
         </section>
 
@@ -257,15 +276,17 @@ function Service({ service }) {
         )}
 
         <section className={`stratum tone-${tone}`} data-tone={tone}>
-          <h3>{testing ? 'Tested with' : 'Built with'}</h3>
+          <h3>{say.tools}</h3>
           <ul>{service.tools.map((t) => <li key={t}>{t}</li>)}</ul>
         </section>
 
         <section className="ask tone-plum" data-tone="plum">
-          <h2>{testing ? 'Tell me what you need tested' : 'Tell me what you need built'}</h2>
+          <h2>{say.ask}</h2>
           <div className="actions">
             <Go className="btn solid" to="/#contact">Start a project</Go>
-            <a className="btn line" href={`mailto:${ME.email}`}>Email me</a>
+            {id === VFX.id
+              ? <a className="btn line" href={ME.fiverr} target="_blank" rel="noreferrer">See my Fiverr profile</a>
+              : <a className="btn line" href={`mailto:${ME.email}`}>Email me</a>}
           </div>
         </section>
 

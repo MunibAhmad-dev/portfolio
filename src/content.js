@@ -10,6 +10,7 @@ export const ME = {
   instagram: 'https://www.instagram.com/munibahmadvfx',
   bugcrowd: 'https://bugcrowd.com/h/munibahmadvfx',
   hackerone: 'https://hackerone.com/anonvfx?type=user',
+  fiverr: 'https://www.fiverr.com/munibahmadvfx',
   form: 'https://formspree.io/f/xwpbojaj',
 };
 
@@ -95,7 +96,7 @@ export const TOOLS = [
   { layer: 'Database', tone: 'teal', list: ['PostgreSQL', 'MongoDB', 'SQLite', 'Supabase', 'Prisma'] },
   { layer: 'Security', tone: 'crimson', list: ['Burp Suite', 'OWASP ZAP', 'Nmap', 'Wireshark', 'Semgrep', 'Postman', 'OWASP Top 10', 'Source code review', 'TLS and header checks'] },
   { layer: 'Servers and code', tone: 'night', list: ['Linux', 'Docker', 'Nginx', 'Certbot', 'Vercel', 'Git', 'Bash', 'PowerShell', 'C', 'C++', 'Java', 'Python', 'Pandas', 'OpenCV', 'Claude Code'] },
-  { layer: 'Visual effects', tone: 'plum', list: ['After Effects', 'Mocha Pro', 'SilhouetteFX', 'Photoshop', 'Blender', 'Rotoscoping', 'Compositing'] },
+  { layer: 'Visual effects', tone: 'plum', list: ['After Effects', 'Nuke', 'Mocha Pro', 'Silhouette', 'Premiere Pro', 'Photoshop', 'Blender', 'Rotoscoping', 'Matchmoving', 'Compositing'] },
 ];
 
 /** How a project runs, in the order of the tour's pictures (src/three/icons.js). */

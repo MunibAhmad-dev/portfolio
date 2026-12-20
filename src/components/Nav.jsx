@@ -37,6 +37,7 @@ export default function Nav({ tone, atTop, solid }) {
               ))}
             </ul>
           </div>
+          <Go to="/vfx" onClick={shut}>VFX</Go>
           <Go to="/#about" onClick={shut}>About</Go>
           <Go to="/#contact" onClick={shut}>Contact</Go>
           <a href={ME.resume} target="_blank" rel="noreferrer" onClick={shut}>Résumé</a>

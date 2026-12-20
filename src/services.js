@@ -111,6 +111,7 @@ export const SERVICES = [
     work: [],
     extra: 'ReconX',
     profiles: true,
+    say: { makes: 'What I can check for you', tools: 'Tested with', ask: 'Tell me what you need tested' },
     tools: ['Burp Suite', 'OWASP ZAP', 'Nmap', 'Wireshark', 'Semgrep', 'Postman', 'Linux'],
   },
   {
@@ -138,3 +139,47 @@ export const SERVICES = [
     tools: ['Node.js', 'PostgreSQL', 'MongoDB', 'Redis', 'Docker', 'Nginx', 'Linux', 'WebSockets', 'Prisma'],
   },
 ];
+
+/* Visual effects has a page of its own beside the services: it is a second trade, not a seventh
+   kind of software. Same shape as a service, plus the credits, the clients and what they said. */
+export const VFX = {
+  id: 'vfx', tone: 'chroma', menu: 'Visual effects', title: 'Visual effects',
+  intro: 'I also work on film. I cut actors out, take things away and put things in, and you are not supposed to notice. Follow one shot from the set to the screen.',
+  meta: 'Rotoscoping, keying, object removal, matchmoving, tracking and screen replacement by Munib Ahmad, in Nuke, After Effects, Mocha Pro and Silhouette.',
+  stops: [
+    { name: 'Rotoscoping', title: 'Cut out by hand, frame by frame', tone: 'night', body: 'I draw a line around the actor and move it with them, one frame after the next. Arms, legs and hair each get a shape of their own, so the edge stays true.' },
+    { name: 'Keying', title: 'The green goes, the actor stays', tone: 'chroma', act: ['Show the matte', 'Show the picture'], body: 'A key removes the green screen. Masks protect what it would eat into, and the green light that spilled onto the actor is taken back out.' },
+    { name: 'Object removal', title: 'This was never there', tone: 'lavender', act: ['Put it all back', 'Take it out again'], body: 'A microphone in frame, a light stand, a traffic cone. I rebuild what was behind it from other frames, then match the grain so the patch does not show.' },
+    { name: 'Screens', title: 'A new picture on the phone', tone: 'plum', body: 'Planar tracking in Mocha Pro follows the glass as the hand moves. The new screen goes in at the right angle, with the reflections and fingers back on top.' },
+    { name: 'Matchmoving', title: 'Find where the camera stood', tone: 'night', body: 'Hundreds of tracked points tell me how the real camera moved. A 3D camera then makes the same move, so whatever we add stays put on the ground.' },
+    { name: 'Compositing', title: 'Seven layers, one shot', tone: 'crimson', body: 'Sky, city, smoke, actor, light. Each layer is matched for colour, focus and grain, until it looks as if it all happened in front of one lens.' },
+  ],
+  credits: [
+    { title: 'Bloody Money', year: '2024' },
+    { title: 'Tobias: Dark Hallway', year: '2024' },
+    { title: 'One Guy, Too Many Dates', year: '2026' },
+  ],
+  clients: [
+    ['Deep Production Studio', 'France', 'Visual effects work for the studio.'],
+    ['Luke Davidson', 'Canada', 'Rotoscoping.'],
+  ],
+  quotes: [
+    ['Simply the best experience I’ve had on Fiverr.', 'Jack', 'United States'],
+    ['It was a pleasure working with Munib.', 'anna_carmody', 'Vietnam'],
+    ['Absolutely better than expected! Great communication and work!', 'Beau', 'Germany'],
+  ],
+  makes: [
+    ['Rotoscoping', 'Clean mattes for people, hair and fast movement, delivered as alpha or as shapes.'],
+    ['Keying and masking', 'Green and blue screen, including uneven light and spill.'],
+    ['Object removal', 'Wires, rigs, microphones, logos and people who walked into the shot.'],
+    ['2D and 3D tracking', 'Point, planar and camera tracking, for anything that has to stick.'],
+    ['Screen replacement', 'Phones, laptops and televisions, with the reflections kept.'],
+    ['Compositing', 'Set extensions, skies, smoke and light, matched to the plate.'],
+  ],
+  say: { makes: 'What I can do to a shot', tools: 'Worked in', ask: 'Send me a shot that needs work' },
+  work: [],
+  tools: ['Nuke', 'After Effects', 'Mocha Pro', 'Silhouette', 'Premiere Pro', 'Photoshop', 'Blender'],
+};
+
+/** Every page that has a 3D tour. */
+export const PAGES = [...SERVICES, VFX];

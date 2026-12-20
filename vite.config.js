@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import fs from "fs";
 import path from "path";
-import { SERVICES } from "./src/services.js";
+import { PAGES } from "./src/services.js";
 
 /** Gives every service page its own HTML file, so a shared link or a search engine sees that
     page's title and description instead of the home page's. */
@@ -18,7 +18,7 @@ const pagePerService = () => {
       const home = fs.readFileSync(path.join(dir, "index.html"), "utf8");
       const site = home.match(/rel="canonical" href="([^"]+)"/)[1];
       const safe = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
-      SERVICES.forEach((s) => {
+      PAGES.forEach((s) => {
         const title = `${s.title} | Munib Ahmad`;
         const html = home
           .replace(/<title>[^<]*/, () => `<title>${safe(title)}`)

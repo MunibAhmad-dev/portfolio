@@ -3,12 +3,12 @@ import { Outlet, RouterProvider, ScrollRestoration, createBrowserRouter, useLoca
 import { Analytics } from '@vercel/analytics/react';
 import Nav from './components/Nav';
 import Stage from './components/Stage';
-import Doors from './components/Doors';
+import Doors, { SetDoor } from './components/Doors';
 import Details from './components/Details';
 import Contact from './components/Contact';
 import Finale from './components/Finale';
 import { Curtain, loadServicePage } from './components/Go';
-import { SERVICES } from './services';
+import { PAGES } from './services';
 
 const ServicePage = lazy(loadServicePage);
 const SITE = 'https://munibahmadvfx.vercel.app';
@@ -23,6 +23,7 @@ function Home() {
     <>
       <Stage />
       <Doors />
+      <SetDoor />
       <Details />
       <Contact onTour={() => setTourCall((n) => n + 1)} />
       <Finale tourCall={tourCall} />
@@ -57,7 +58,7 @@ function Shell() {
   }, [pathname]);
 
   useEffect(() => {
-    const service = SERVICES.find((s) => `/${s.id}` === pathname);
+    const service = PAGES.find((s) => `/${s.id}` === pathname);
     document.title = service ? `${service.title} | Munib Ahmad` : home ? HOME.title : 'Page not found | Munib Ahmad';
     document.querySelector('meta[name="description"]')?.setAttribute('content', service?.meta ?? HOME.meta);
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', `${SITE}${pathname}`);

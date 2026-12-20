@@ -20,3 +20,17 @@ export default function Doors() {
     </section>
   );
 }
+
+/** The way to the visual effects page: a green screen, with the shot standing in front of it. */
+export function SetDoor() {
+  return (
+    <section className="set-door tone-chroma" data-tone="chroma" aria-labelledby="set-title">
+      <div>
+        <h2 id="set-title">I also do visual effects for film</h2>
+        <p>Rotoscoping, object removal, tracking and compositing, for films and studios abroad. It has its own page, with its own tour.</p>
+        <Go className="btn solid" to="/vfx">See the visual effects</Go>
+      </div>
+      <img src="/services/vfx.webp" alt="" width="900" height="700" loading="lazy" />
+    </section>
+  );
+}

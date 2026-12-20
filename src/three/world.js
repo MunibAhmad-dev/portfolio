@@ -228,7 +228,7 @@ export async function createWorld(canvas, { build, reduced = false, onReady }) {
     setProgress(next) { goal = clamp(next, 0, last + 0.5); wake(); },
     setBackdrop(color) { bounce.groundColor.set(color); wake(); },
     /** The stop's own button, where it has one. */
-    act(on) { world.act?.(on); wake(); },
+    act(on, stop) { world.act?.(on, stop); wake(); },
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, dpr, q }),
     dispose() {
       cancelAnimationFrame(raf);
