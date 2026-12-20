@@ -147,7 +147,7 @@ export default function Stage() {
         </section>
       ))}
 
-      <section id="work" className="work tone-paper" data-tone="paper" aria-labelledby="work-title">
+      <section id="work" data-solid className="work tone-paper" data-tone="paper" aria-labelledby="work-title">
         <h2 id="work-title" className="work-title">Work</h2>
         {PROJECTS.map((p) => (
           <article key={p.name} data-job className="job">

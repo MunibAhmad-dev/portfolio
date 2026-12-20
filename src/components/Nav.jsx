@@ -1,27 +1,47 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ME } from '../content';
-
-const LINKS = [['Work', '#work'], ['Security', '#research'], ['About', '#about'], ['Contact', '#contact']];
+import { SERVICES } from '../services';
+import { Go } from './Go';
 
 export default function Nav({ tone, atTop, solid }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false); // the whole menu, on a phone
+  const [services, setServices] = useState(false);
+  const bar = useRef(null);
+  const trigger = useRef(null);
+  const shut = () => { setOpen(false); setServices(false); };
+
   useEffect(() => {
-    if (!open) return undefined;
-    const close = (e) => { if (e.key === 'Escape') setOpen(false); };
-    window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
-  }, [open]);
+    if (!open && !services) return undefined;
+    const key = (e) => { if (e.key === 'Escape') { if (services) trigger.current?.focus(); shut(); } };
+    const away = (e) => { if (!bar.current.contains(e.target)) shut(); };
+    window.addEventListener('keydown', key);
+    window.addEventListener('pointerdown', away);
+    return () => { window.removeEventListener('keydown', key); window.removeEventListener('pointerdown', away); };
+  }, [open, services]);
 
   return (
-    <header className={`nav ink-${tone}${solid ? ` tone-${tone}` : ''}`} data-open={open} data-top={atTop}>
+    <header ref={bar} className={`nav ink-${tone}${solid ? ` tone-${tone}` : ''}`} data-open={open} data-services={services} data-top={atTop}>
       <nav aria-label="Main">
-        <a className="brand" href="#top" aria-label="Munib Ahmad, back to top">Munib</a>
+        <Go className="brand" to="/" onClick={shut} aria-label="Munib Ahmad, home">Munib</Go>
         <div className="nav-links" id="nav-links">
-          {LINKS.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>)}
-          <a href={ME.resume} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>Résumé</a>
+          <Go to="/#work" onClick={shut}>Work</Go>
+          <div className="nav-services" onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setServices(false); }}>
+            <button ref={trigger} type="button" aria-expanded={services} aria-controls="nav-services" onClick={() => setServices(!services)}>
+              Services
+              <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" /></svg>
+            </button>
+            <ul id="nav-services">
+              {SERVICES.map((s) => (
+                <li key={s.id}><Go to={`/${s.id}`} className={`tone-${s.tone}`} onClick={shut}><b>{s.menu}</b><span>{s.note}</span></Go></li>
+              ))}
+            </ul>
+          </div>
+          <Go to="/#about" onClick={shut}>About</Go>
+          <Go to="/#contact" onClick={shut}>Contact</Go>
+          <a href={ME.resume} target="_blank" rel="noreferrer" onClick={shut}>Résumé</a>
         </div>
-        <button type="button" className="nav-toggle" aria-expanded={open} aria-controls="nav-links" onClick={() => setOpen(!open)}>
+        <button type="button" className="nav-toggle" aria-expanded={open} aria-controls="nav-links" onClick={() => { setOpen(!open); setServices(false); }}>
           {open ? 'Close' : 'Menu'}
         </button>
       </nav>

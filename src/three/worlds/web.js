@@ -10,6 +10,9 @@ const Y = 2.9; // how high the window floats
 const WIDE = { w: 7.2, h: 4.9 };
 const SLIM = { w: 2.75, h: 5.3 };
 
+/** Where each project hangs: [row, column], leaving the middle for the window itself. */
+const SEATS = [[2, -1], [2, 1], [1, 0], [3, 0], [1, -1], [1, 1], [3, -1], [3, 1], [0, 0], [0, -1], [0, 1], [4, -0.5], [4, 0.5]];
+
 /** A rug, drawn from a seed: borders, diamonds and a fringe. */
 function rug(ctx, x, y, w, h, [a, b, c], n) {
   const box = (p, fill) => T.box(ctx, x + p, y + p, w - p * 2, h - p * 2, 4, fill);
@@ -97,7 +100,7 @@ export default async function build({ M, set, photo, lamp, breath }) {
     const g = new THREE.Group();
     g.add(card(4.2, 1.35, side, label(a, b, { mark: ink, size: 0.23 }), { d: 0.14 }));
     set.add(g);
-    return at(g, 0, 0, -2.4 - i * 2.1);
+    return at(g, 1.9 + i * 0.5, 0, -2.9 - i * 2.3);
   });
   const sparks = makeSparks(26);
   set.add(sparks.points);
@@ -107,10 +110,7 @@ export default async function build({ M, set, photo, lamp, breath }) {
   set.add(wall);
   const back = rbox(3.5, 2.12, 0.12, 0.05, M.shell).geometry;
   const screens = PROJECTS.map((p, i) => {
-    const row = i < 4 ? 0 : i < 8 ? 1 : 2;
-    const n = row === 2 ? 5 : 4;
-    const k = row === 2 ? i - 8 : i - row * 4;
-    const col = row === 1 ? [-2, -1, 1, 2][k] : k - (n - 1) / 2; // the middle of the middle row is the window's
+    const [row, col] = SEATS[i];
     const g = new THREE.Group();
     g.add(new THREE.Mesh(back, M.shell));
     const material = new THREE.MeshBasicMaterial({ map: T.blank(), color: '#d5c4e4', toneMapped: false });
@@ -118,20 +118,20 @@ export default async function build({ M, set, photo, lamp, breath }) {
     g.add(at(picture(3.36, 1.975, 0.05, material), 0, 0, 0.064));
     const a = col * 0.235;
     const r = 17;
-    wall.add(at(g, Math.sin(a) * r, 5.6 - row * 2.42 + 0.35, r - Math.cos(a) * r - 1.2));
+    wall.add(at(g, Math.sin(a) * r, 10.9 - row * 2.42, r - Math.cos(a) * r - 1.2));
     g.rotation.y = -a;
     return { g, y: g.position.y, i };
   });
   const p = v3();
-  const path = [v3(-2.45, Y + 0.02, 0.5), v3(-2.45, Y + 0.02, -1.2), v3(0, Y, -2.4), v3(0, Y, -4.5), v3(0, Y, -6.6)];
+  const path = [v3(-2.45, Y + 0.02, 0.5), v3(-2.45, Y + 0.02, -1.2), v3(1.9, Y, -2.9), v3(2.4, Y, -5.2), v3(2.9, Y, -7.5)];
   return {
     shots: [
       { az: -24, el: 12, w: 9.4, h: 6.2, at: [0, 2.9, 0], turn: 8 },
       { az: -30, el: 14, w: 8.4, h: 6.8, at: [0, 2.9, 0.4], turn: 14 },
       { az: 24, el: 8, w: 8.2, h: 6.2, at: [0, 2.9, 0], turn: -14 },
       { az: -16, el: 7, w: 8.2, h: 6.6, at: [0, 2.9, 0], turn: 10 },
-      { az: 52, el: 17, w: 9.6, h: 7.2, at: [0, 2.8, -2.8], turn: -8, night: 0.8 },
-      { az: 0, el: 4, w: 15.2, h: 8.4, at: [0, 3.4, 0], turn: 10 },
+      { az: 52, el: 17, w: 10.6, h: 7.2, at: [1.1, 2.8, -2.6], turn: -8, night: 0.8 },
+      { az: -4, el: 3, w: 12.6, h: 12.6, at: [0, 6.0, 0], turn: 12 },
     ],
     pose(S) {
       const slim = S.run(3, 0.2, 0.62) * (1 - S.reached(4));
@@ -141,7 +141,7 @@ export default async function build({ M, set, photo, lamp, breath }) {
       const bob = S.reduced ? 0 : Math.sin(S.t * 0.8) * 0.05;
       const s = lerp(1, 0.47, wallIn);
       site.scale.setScalar(s);
-      site.position.set(0, lerp(Y, 3.53, wallIn) + bob * (1 - wallIn), lerp(0, -1.14, wallIn));
+      site.position.set(0, lerp(Y, 6.06, wallIn) + bob * (1 - wallIn), lerp(0, -1.14, wallIn));
 
       const planned = S.reached(1) * (1 - S.run(2, 0, 0.001));
       const landed = S.i === 0 ? 0 : S.run(1, 0, 0.7);
@@ -188,7 +188,7 @@ export default async function build({ M, set, photo, lamp, breath }) {
       wall.visible = wallIn > 0.01;
       screens.forEach((w) => {
         const t = pop(clamp(wallIn * 1.9 - hash(w.i + 20) * 0.85));
-        w.g.position.y = lerp(-4 - w.i * 0.2, w.y, t) + (S.reduced ? 0 : Math.sin(S.t * 0.7 + w.i) * 0.04);
+        w.g.position.y = lerp(w.y - 13, w.y, t) + (S.reduced ? 0 : Math.sin(S.t * 0.7 + w.i) * 0.04);
       });
     },
   };

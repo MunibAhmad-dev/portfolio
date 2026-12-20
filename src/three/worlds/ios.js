@@ -151,7 +151,7 @@ export default async function build({ M, set, lamp, coarse, breath }) {
 
   return {
     shots: [
-      { az: -28, el: 8, w: 6.4, h: 6.2, at: [0, Y, 0], turn: 10 },
+      { az: -28, el: 8, w: 6.0, h: 5.5, at: [0, Y, 0], turn: 10 },
       { az: 48, el: 13, w: 6.2, h: 6.4, at: [0, Y, 0.1], turn: -16 },
       { az: -14, el: 5, w: 5.0, h: 6.4, at: [0, Y, 0], turn: 10 },
       { az: 22, el: 6, w: 5.8, h: 6.4, at: [0, Y + 0.1, 0.6], turn: -12, night: 0.4 },

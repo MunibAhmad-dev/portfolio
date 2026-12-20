@@ -2,7 +2,6 @@
 // server and grows a part per stop; every dot is a request that finds its own way through
 // whatever is standing at that moment.
 import * as THREE from 'three';
-import * as T from '../textures';
 import { at, plate, rbox } from '../models';
 import { along, card, clamp, hash, label, lerp, makeSparks, many, pop, smooth, v3 } from '../kit';
 
