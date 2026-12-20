@@ -99,10 +99,11 @@ export default function Contact({ onTour }) {
 
   return (
     <section id="contact" className="contact tone-plum" data-tone="plum" aria-labelledby="contact-title">
-      <h2 id="contact-title">Tell me what you need built</h2>
-      <p className="contact-tour">First time hiring a developer? <button type="button" onClick={onTour}>See how a project runs</button></p>
       <div className="contact-grid">
-        <div className="contact-machine"><canvas ref={canvasRef} aria-hidden="true" /></div>
+        <div className="contact-words">
+          <h2 id="contact-title">Tell me what you need</h2>
+          <p className="contact-tour">First time hiring a developer? <button type="button" onClick={onTour}>See how a project runs</button></p>
+        </div>
         {sent ? (
           <div className="sent" role="status">
             <h3>Message sent</h3>
@@ -112,7 +113,7 @@ export default function Contact({ onTour }) {
           <form onSubmit={submit} noValidate>
             {field('name', 'Your name', { autoComplete: 'name' })}
             {field('email', 'Your email', { type: 'email', autoComplete: 'email' })}
-            {field('message', 'What are you building?', { rows: 4 }, 'textarea')}
+            {field('message', 'What can I help with?', { rows: 4 }, 'textarea')}
             <div className="send">
               {ME.form && <button className="btn solid" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending' : 'Send message'}</button>}
               <button className={`btn ${ME.form ? 'line' : 'solid'}`} type="submit" value="whatsapp">{WAYS.whatsapp.label}</button>
@@ -122,6 +123,7 @@ export default function Contact({ onTour }) {
             {status === 'failed' && <p className="error" role="alert">The message didn’t send. Check your connection and try again, or email me at <a href={`mailto:${ME.email}`}>{ME.email}</a>.</p>}
           </form>
         )}
+        <div className="contact-machine"><canvas ref={canvasRef} aria-hidden="true" /></div>
       </div>
       <footer>
         <a href={`mailto:${ME.email}`}>{ME.email}</a>

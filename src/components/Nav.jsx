@@ -39,9 +39,9 @@ export default function Nav({ tone, atTop, solid }) {
           </div>
           <Go to="/vfx" onClick={shut}>VFX</Go>
           <Go to="/#about" onClick={shut}>About</Go>
-          <Go to="/#contact" onClick={shut}>Contact</Go>
           <a href={ME.resume} target="_blank" rel="noreferrer" onClick={shut}>Résumé</a>
         </div>
+        <Go className="nav-message" to="/#contact" onClick={shut}>Message me</Go>
         <button type="button" className="nav-toggle" aria-expanded={open} aria-controls="nav-links" onClick={() => { setOpen(!open); setServices(false); }}>
           {open ? 'Close' : 'Menu'}
         </button>
