@@ -345,10 +345,10 @@ main:focus { outline: none; }
   body { font-size: 1.06rem; }
   .doors ul { display: grid; grid-template-columns: 1fr 1fr; height: auto; }
   .door { min-height: 250px; padding: 16px; }
-  .door img { top: 38%; height: 58%; }
+  .door img { top: 33%; height: 48%; }
   .door h3 { font-size: 1.2rem; }
   .door p { font-size: .95rem; }
-  .pin.opening { justify-content: space-between; padding-top: 84px; padding-bottom: 24px; }
+  .world .pin.opening { align-items: stretch; justify-content: space-between; padding-top: 84px; padding-bottom: 24px; }
   .opening h1 { font-size: clamp(2.7rem, 13.5vw, 6rem); white-space: normal; max-width: 8ch; font-stretch: 100% !important; }
   .opening-foot { flex-direction: column; align-items: stretch; gap: 18px; }
   .opening-foot p { font-size: 1.06rem; }
@@ -368,6 +368,7 @@ main:focus { outline: none; }
   .copy, .job { width: 100%; max-width: 34rem; }
   .pin:not(.hero) { align-items: flex-end; justify-content: flex-start; padding-bottom: calc(var(--vh) * .055); }
   .copy { min-height: calc(var(--vh) * .4); }
+  .world .copy { min-height: calc(var(--vh) * .3); }
   .copy h2 + p { margin-top: 1rem; font-size: 1.08rem; line-height: 1.5; }
   h2 { font-size: clamp(1.9rem, 8vw, 3.4rem); }
 
@@ -460,6 +461,9 @@ main:focus { outline: none; }
 
 .stage[data-scene='failed'] .chapter:not(#top) { height: auto; }
 .stage[data-scene='failed'] .pin:not(.hero) { position: static; height: auto; padding-block: 14vh; opacity: 1 !important; }
+.world[data-scene='failed'] #top { height: auto; }
+.world[data-scene='failed'] .pin.opening { gap: 32px; padding-block: 88px clamp(20px, 4vh, 44px); }
+.opening-still { align-self: center; width: auto; height: min(56vh, 70vw); }
 .stage[data-scene='failed'] .job { min-height: 0; margin-bottom: 80px; opacity: 1 !important; }
 .stage[data-scene='failed'] .work { padding-top: 220px; }
 

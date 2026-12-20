@@ -31,7 +31,7 @@ const PAPER = 2.9;
 const receipt = (ctx, w, h) => {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, w, h);
-  const s = w * 0.085;
+  const s = w * 0.072;
   T.text(ctx, 'Al-Madina Store', w / 2, w * 0.2, { size: s * 1.3, weight: 800, align: 'center' });
   T.text(ctx, 'INV-1042', w / 2, w * 0.34, { size: s, align: 'center' });
   const rule = (y) => { for (let x = w * 0.08; x < w * 0.9; x += 14) ctx.fillRect(x, y, 8, 3); };
@@ -39,8 +39,8 @@ const receipt = (ctx, w, h) => {
   rule(w * 0.43);
   ITEMS.forEach(([n, p], i) => { const y = w * (0.6 + i * 0.16); T.text(ctx, n, w * 0.08, y, { size: s }); T.text(ctx, p, w * 0.92, y, { size: s, weight: 700, align: 'right' }); });
   rule(w * 1.02);
-  T.text(ctx, 'Total', w * 0.08, w * 1.22, { size: s * 1.5, weight: 700 });
-  T.text(ctx, 'Rs. 4,790', w * 0.92, w * 1.22, { size: s * 1.5, weight: 700, align: 'right' });
+  T.text(ctx, 'Total', w * 0.08, w * 1.22, { size: s * 1.3, weight: 700 });
+  T.text(ctx, 'Rs. 4,790', w * 0.92, w * 1.22, { size: s * 1.3, weight: 700, align: 'right' });
   T.text(ctx, 'Paid in cash', w * 0.08, w * 1.4, { size: s });
   ctx.fillStyle = T.INK;
   for (let x = w * 0.14, i = 0; x < w * 0.86; i++) { const b = 3 + Math.floor(hash(i) * 4) * 3; ctx.fillRect(x, w * 1.62, b, w * 0.36); x += b + 4 + Math.floor(hash(i + 70) * 3) * 3; }
@@ -211,13 +211,16 @@ export default async function build({ M, set, lamp, breath }) {
   const wait = new THREE.Color('#ffd21f');
   const pass = new THREE.Color('#1fd1a5');
   const p = v3();
+  /* how much of the counter each stop needs, and which pieces it can do without */
+  const spans = [[-5.7, 5.7], [-5.7, 5.7], [-5.6, 2.1], [1.2, 4.9], [-3.9, 5.0], [-3.9, 5.0]];
+  const spare = [[], [], [printer, drawer], [monitor, scanner], [scanner], [scanner]];
 
   return {
     shots: [
       { az: -26, el: 15, w: 12.0, h: 6.2, at: [0, 2.0, 0], turn: 10 },
       { az: 22, el: 18, w: 10.6, h: 6.8, at: [0, 2.0, 0.2], turn: -10 },
-      { az: -20, el: 15, w: 8.6, h: 5.8, at: [-1.9, 1.95, 0.2], turn: 10 },
-      { az: -18, el: 17, w: 5.4, h: 5.2, at: [2.7, 1.75, 0.3], turn: 14 },
+      { az: -20, el: 15, w: 8.6, h: 5.8, at: [-1.75, 1.95, 0.2], turn: 10 },
+      { az: -18, el: 17, w: 5.8, h: 5.9, at: [3.0, 2.0, 0.3], turn: 14 },
       { az: -10, el: 11, w: 10.4, h: 7.6, at: [1.2, 2.9, 0], turn: -10, night: 0.85 },
       { az: 30, el: 12, w: 7.2, h: 6.0, at: [0, 1.9, 0.5], turn: -14, night: 0.3 },
     ],
@@ -233,11 +236,15 @@ export default async function build({ M, set, lamp, breath }) {
       pieces.forEach((c) => {
         const n = c.i / pieces.length;
         const away = S.i === 0 ? smooth(n * 0.4, n * 0.4 + 0.5, S.e) : S.i === 1 ? 1 - pop(clamp(out * 1.9 - n * 0.9)) : 0;
-        c.g.position.set(lerp(c.x, inside.x, away), lerp(c.y, inside.y, away) + Math.sin(Math.PI * clamp(away)) * 2.6, lerp(c.z, inside.z, away));
+        const idleHere = lerp(spare[S.i].includes(c.g) ? 1 : 0, spare[Math.min(5, S.i + 1)].includes(c.g) ? 1 : 0, S.e);
+        c.g.position.set(lerp(c.x, inside.x, away), lerp(c.y, inside.y, away) - idleHere * 5 + Math.sin(Math.PI * clamp(away)) * 2.6, lerp(c.z, inside.z, away));
         c.g.rotation.y = c.turn + away * 2.4;
-        c.g.scale.setScalar(Math.max(0.001, lerp(1, 0.1, away)));
-        c.g.visible = away < 0.985;
+        c.g.scale.setScalar(Math.max(0.001, lerp(1, 0.1, away) * (1 - idleHere)));
+        c.g.visible = away < 0.985 && idleHere < 0.985;
       });
+      const [left, right] = [0, 1].map((k) => lerp(spans[S.i][k], spans[Math.min(5, S.i + 1)][k], S.e));
+      counter.scale.x = (right - left) / 11.4;
+      counter.position.x = (left + right) / 2;
       counter.position.y = -boxed * (1 - out) * 1.2;
       box.visible = boxed > 0.02 && S.i <= 1;
       box.position.set(0, lerp(-3.2, TOP, boxed) - (S.i === 1 ? S.run(1, 0.82, 1) * 3.6 : 0), 1.0);
@@ -269,7 +276,7 @@ export default async function build({ M, set, lamp, breath }) {
 
       /* print, and the drawer */
       const print = S.i < 3 ? 0 : S.run(3, 0.06, 0.66);
-      feed(S.i === 0 ? 1.5 : lerp(0.3, PAPER, print));
+      feed(S.i === 0 ? 1.5 : lerp(0.3, PAPER, print * (1 - S.reached(4))));
       const till2 = S.i < 3 ? 0 : S.run(3, 0.5, 0.78) * (1 - S.reached(4));
       tray.position.z = till2 * 1.15;
 

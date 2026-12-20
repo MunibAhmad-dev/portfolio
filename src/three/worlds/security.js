@@ -161,7 +161,7 @@ export default async function build({ M, set, lamp, coarse, breath }) {
     ['Finding 1 of 4', ['One customer can read', 'another customer’s orders.', '', '', 'Where', 'Order details, in the API', '', ''], '#d41243'],
   ].map(([t, r, a]) => { const g = card(3.0, 3.9, M.shell, lines(t, r, a), { d: 0.07, k: 250 }); report.add(g); return g; });
   const grade = card(1.9, 0.66, M.yellow, label('Serious', '', { bg: '#ffd21f', size: 0.46, align: 'center' }), { d: 0.12, r: 0.16 });
-  sheets[2].add(at(grade, -0.35, 0.32, 0.14));
+  sheets[2].add(at(grade, -0.36, 0.08, 0.09));
   const envelope = at(new THREE.Group(), 0, 0, 0);
   envelope.add(rbox(4.0, 2.3, 0.1, 0.04, M.crimson));
   report.add(envelope);
@@ -169,10 +169,10 @@ export default async function build({ M, set, lamp, coarse, breath }) {
   return {
     shots: [
       { az: -30, el: 9, w: 9.6, h: 6.8, at: [-0.4, 3.0, 0.3], turn: 10 },
-      { az: 18, el: 23, w: 10.4, h: 7.4, at: [0.3, 1.7, 0.2], turn: -10 },
-      { az: -28, el: 34, w: 10.2, h: 8.6, at: [0, 0.9, 0], turn: 24, night: 0.7 },
+      { az: 18, el: 23, w: 11.8, h: 7.4, at: [0.8, 1.7, 0.2], turn: -10 },
+      { az: -28, el: 34, w: 14.2, h: 9.4, at: [0, 0.7, 0], turn: 24, night: 0.7 },
       { az: 10, el: 9, w: 11.2, h: 6.6, at: [0, 2.0, 1.4], turn: -14 },
-      { az: -20, el: 6, w: 8.4, h: 6.0, at: [0, 2.6, 0], turn: 12, night: 0.2 },
+      { az: -20, el: 6, w: 10.4, h: 6.0, at: [0, 2.6, 0], turn: 10, night: 0.2 },
       { az: 24, el: 7, w: 8.8, h: 7.2, at: [0, 3.0, 0.2], turn: -16, night: 0.6 },
     ],
     pose(S) {
@@ -278,7 +278,7 @@ export default async function build({ M, set, lamp, coarse, breath }) {
       const fan = S.i < 4 ? 0 : S.i > 4 ? 1 : pop(clamp((S.hold - 0.06) / 0.4));
       sheets.forEach((g, i) => {
         const k = i - 1;
-        g.position.set(k * -lerp(0.12, 2.15, fan), lerp(-5, 2.55, tell) + Math.abs(k) * -0.16 * fan + Math.sin(S.t * 0.8 + i) * 0.04 * idle, i * 0.26 + fan * (i === 2 ? 0.3 : 0));
+        g.position.set(k * -lerp(0.12, 3.08, fan), lerp(-5, 2.55, tell) + Math.abs(k) * -0.16 * fan + Math.sin(S.t * 0.8 + i) * 0.04 * idle, i * 0.26 + fan * (i === 2 ? 0.3 : 0));
         g.rotation.set(-0.04, k * fan * 0.2, k * fan * 0.05);
       });
       const bang = S.i < 4 ? 0 : S.i > 4 ? 1 : pop(clamp((S.hold - 0.5) / 0.14));

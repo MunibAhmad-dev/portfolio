@@ -11,7 +11,7 @@ import { Curtain, loadServicePage } from './components/Go';
 import { SERVICES } from './services';
 
 const ServicePage = lazy(loadServicePage);
-const SITE = 'https://portfolio-kohl-pi-60.vercel.app';
+const SITE = 'https://munibahmadvfx.vercel.app';
 const HOME = { // as in index.html
   title: 'Munib Ahmad, full-stack engineer and security researcher',
   meta: 'Munib Ahmad is a full-stack engineer and security researcher in Pakistan who builds and tests complete products: React interfaces, Node.js APIs, databases, desktop and mobile apps.',

@@ -98,9 +98,9 @@ export default async function build({ M, set, photo, lamp, breath }) {
   ];
   const plates = rows.map(([a, b, ink, side], i) => {
     const g = new THREE.Group();
-    g.add(card(4.2, 1.35, side, label(a, b, { mark: ink, size: 0.23 }), { d: 0.14 }));
+    g.add(card(3.6, 1.2, side, label(a, b, { mark: ink, size: 0.23 }), { d: 0.14 }));
     set.add(g);
-    return at(g, 1.9 + i * 0.5, 0, -2.9 - i * 2.3);
+    return at(g, 1.9 + i * 1.15, 0, -2.4 - i * 1.4);
   });
   const sparks = makeSparks(26);
   set.add(sparks.points);
@@ -123,14 +123,14 @@ export default async function build({ M, set, photo, lamp, breath }) {
     return { g, y: g.position.y, i };
   });
   const p = v3();
-  const path = [v3(-2.45, Y + 0.02, 0.5), v3(-2.45, Y + 0.02, -1.2), v3(1.9, Y, -2.9), v3(2.4, Y, -5.2), v3(2.9, Y, -7.5)];
+  const path = [v3(-2.45, Y + 0.02, 0.5), v3(-2.45, Y + 0.02, -1.2), v3(2.0, Y + 1.2, -2.4), v3(3.05, Y - 0.3, -3.8), v3(4.2, Y - 1.8, -5.2)];
   return {
     shots: [
       { az: -24, el: 12, w: 9.4, h: 6.2, at: [0, 2.9, 0], turn: 8 },
       { az: -30, el: 14, w: 8.4, h: 6.8, at: [0, 2.9, 0.4], turn: 14 },
       { az: 24, el: 8, w: 8.2, h: 6.2, at: [0, 2.9, 0], turn: -14 },
       { az: -16, el: 7, w: 8.2, h: 6.6, at: [0, 2.9, 0], turn: 10 },
-      { az: 52, el: 17, w: 10.6, h: 7.2, at: [1.1, 2.8, -2.6], turn: -8, night: 0.8 },
+      { az: 52, el: 17, w: 12.6, h: 7.0, at: [1.9, 2.7, -1.9], turn: -8, night: 0.8 },
       { az: -4, el: 3, w: 12.6, h: 12.6, at: [0, 6.0, 0], turn: 12 },
     ],
     pose(S) {
@@ -172,7 +172,7 @@ export default async function build({ M, set, photo, lamp, breath }) {
       plates.forEach((g, i) => {
         const show = pop(clamp(deep * 1.5 - i * 0.18));
         g.visible = deep > 0.02;
-        g.position.y = lerp(-2, Y + (i - 1) * -0.15, show) + reachedBy(i) * 0.22;
+        g.position.y = lerp(-2, Y + 1.2 - i * 1.5, show) + reachedBy(i) * 0.22;
         g.scale.setScalar(1 + reachedBy(i) * 0.06);
       });
       sparks.points.visible = deep > 0.02;

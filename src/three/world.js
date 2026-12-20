@@ -105,8 +105,8 @@ export async function createWorld(canvas, { build, reduced = false, onReady }) {
 
   // wide: words on the left for odd stops, on the right for even ones; narrow: words below
   const frameFor = (index) => {
-    if (index === 0) return narrow ? { cx: 0.5, cy: 0.47, fw: 0.96, fh: 0.46 } : { cx: 0.5, cy: 0.54, fw: 0.9, fh: 0.58 };
-    if (narrow) return { cx: 0.5, cy: 0.32, fw: 0.94, fh: 0.46 };
+    if (index === 0) return narrow ? { cx: 0.5, cy: 0.48, fw: 0.94, fh: 0.4 } : { cx: 0.5, cy: 0.54, fw: 0.9, fh: 0.58 };
+    if (narrow) return { cx: 0.5, cy: 0.34, fw: 0.92, fh: 0.42 };
     return { cx: index % 2 ? 0.72 : 0.28, cy: 0.48, fw: 0.53, fh: 0.8 };
   };
 

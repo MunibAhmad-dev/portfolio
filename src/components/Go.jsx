@@ -24,15 +24,15 @@ async function travel(navigate, to) {
   };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { await go(); return; }
   busy = true;
+  gsap.killTweensOf(sheets); // the last curtain may still be lifting
   try {
     const ready = loadServicePage();
     await gsap.fromTo(sheets, { yPercent: 101 }, { yPercent: 0, duration: 0.5, stagger: 0.05, ease: 'power3.inOut' });
     await ready;
     await go();
-    await gsap.to(sheets, { yPercent: -101, duration: 0.55, stagger: { each: 0.045, from: 'end' }, ease: 'power3.inOut' });
   } finally {
-    gsap.set(sheets, { yPercent: 101 });
-    busy = false;
+    busy = false; // the new page is there, so its links work from here on
+    gsap.to(sheets, { yPercent: -101, duration: 0.55, stagger: { each: 0.045, from: 'end' }, ease: 'power3.inOut', onComplete: () => gsap.set(sheets, { yPercent: 101 }) });
   }
 }
 

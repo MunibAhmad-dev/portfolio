@@ -73,7 +73,7 @@ export const SERVICES = [
     intro: 'Windows software for places that can’t stop when the internet does. I have built counters for shops, restaurants and tailors.',
     meta: 'Offline Windows software in Electron: point of sale, billing, stock, receipts and licensing for shops, restaurants and tailors.',
     stops: [
-      { name: 'Install', title: 'One file, double-click, done', body: 'You get an installer, like any other Windows program. No server to set up and nothing to configure before the first sale.' },
+      { name: 'Install', title: 'One file, two clicks, done', body: 'You get an installer, like any other Windows program. No server to set up and nothing to configure before the first sale.' },
       { name: 'Scan', title: 'Faster than the queue', body: 'Scan, scan, scan. Each item lands on the bill with its price, and the common jobs have a key, because reaching for the mouse is slow.' },
       { name: 'Print', title: 'It talks to the hardware', body: 'The receipt prints, the drawer opens, the stock goes down. Printers and scanners are part of the job, not an extra.' },
       { name: 'Offline', title: 'The internet goes. The till doesn’t', tone: 'night', body: 'Every sale is written to a database on the machine itself. When the line comes back, the waiting sales go up to the cloud in order.' },
@@ -123,7 +123,7 @@ export const SERVICES = [
       { name: 'Share the load', title: 'Then more than one', body: 'When one server gets busy, a load balancer spreads visitors over several. They keep nothing to themselves, so any of them can answer anyone.' },
       { name: 'Cache', title: 'Remember the common answers', body: 'Most visitors ask for the same few things. Those answers are kept in fast memory, and the database is left for the questions that need it.' },
       { name: 'Queue', title: 'Let slow work wait in line', body: 'Emails, reports and image work go into a queue and get done in the background. The visitor gets an answer now, and a busy hour becomes a longer line, not a crash.' },
-      { name: 'Failure', title: 'Something will break', act: ['Switch off a server', 'Switch it back on'], body: 'So we decide beforehand what happens then. A server goes quiet, its visitors move to the others, and a copy of the database is ready to take over.' },
+      { name: 'Failure', title: 'Something will break', act: ['Switch off another', 'Switch it back on'], body: 'So we decide beforehand what happens then. A server goes quiet, its visitors move to the others, and a copy of the database is ready to take over.' },
       { name: 'Watch it', title: 'And someone has to be told', body: 'Speed, errors and queue length on one screen, with an alarm when a number goes wrong. You should hear about a problem before your customers do.' },
     ],
     makes: [

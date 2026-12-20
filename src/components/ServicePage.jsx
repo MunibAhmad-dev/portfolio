@@ -179,6 +179,7 @@ function Service({ service }) {
   const extra = OPEN_SOURCE.find((o) => o.name === service.extra);
   const next = SERVICES[(SERVICES.indexOf(service) + 1) % SERVICES.length];
   const on = now > 0;
+  const testing = id === 'security';
 
   return (
     <>
@@ -187,6 +188,7 @@ function Service({ service }) {
         <section id="top" className={`chapter tone-${tone}`} data-tone={tone} style={{ '--hold': 0.35 }}>
           <div data-pin className="pin opening">
             <h1 ref={titleRef} tabIndex={-1}>{title}</h1>
+            {state === 'failed' && <img className="opening-still" src={`/services/${id}.webp`} alt="" width="900" height="700" />}
             <div className="opening-foot">
               <p>{intro}</p>
               <div className="actions">
@@ -228,7 +230,7 @@ function Service({ service }) {
 
       <div data-solid className="after">
         <section className="makes tone-white" data-tone="white" aria-labelledby="makes-title">
-          <h2 id="makes-title">What I can build for you</h2>
+          <h2 id="makes-title">{testing ? 'What I can check for you' : 'What I can build for you'}</h2>
           <dl>{service.makes.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
         </section>
 
@@ -255,12 +257,12 @@ function Service({ service }) {
         )}
 
         <section className={`stratum tone-${tone}`} data-tone={tone}>
-          <h3>Built with</h3>
+          <h3>{testing ? 'Tested with' : 'Built with'}</h3>
           <ul>{service.tools.map((t) => <li key={t}>{t}</li>)}</ul>
         </section>
 
         <section className="ask tone-plum" data-tone="plum">
-          <h2>Tell me what you need built</h2>
+          <h2>{testing ? 'Tell me what you need tested' : 'Tell me what you need built'}</h2>
           <div className="actions">
             <Go className="btn solid" to="/#contact">Start a project</Go>
             <a className="btn line" href={`mailto:${ME.email}`}>Email me</a>

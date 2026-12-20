@@ -25,8 +25,8 @@ export default async function build({ M, set, lamp, coarse, breath }) {
     const body = new THREE.Group();
     body.add(...parts);
     g.add(body);
-    const tag = card(Math.max(1.3, title.length * 0.155 + 0.5), 0.46, M.shell, label(title, '', { size: 0.44, align: 'center' }), { d: 0.08, r: 0.12 });
-    g.add(at(tag, 0, height + 0.5, 0));
+    const tag = card(title.length * 0.2 + 0.6, 0.6, M.shell, label(title, '', { size: 0.46, align: 'center' }), { d: 0.08, r: 0.12 });
+    g.add(at(tag, 0, height + 0.56, 0));
     set.add(at(g, x, 0, z));
     nodes[name] = { g, body, tag, from, x, z, height, top: v3(x, height * 0.55, z), up: 0 };
     return nodes[name];
@@ -36,7 +36,7 @@ export default async function build({ M, set, lamp, coarse, breath }) {
   const PEGS = 26;
   const pegGeo = new THREE.CapsuleGeometry(0.16, 0.34, 6, 14);
   const pegs = many(pegGeo, M.card, PEGS);
-  const crowd = Array.from({ length: PEGS }, (_, i) => ({ x: -6.4 - hash(i) * 2.2, z: -2.9 + (i / (PEGS - 1)) * 5.8 + (hash(i + 5) - 0.5) * 0.5 }));
+  const crowd = Array.from({ length: PEGS }, (_, i) => ({ x: -5.6 - hash(i) * 2.0, z: -2.9 + (i / (PEGS - 1)) * 5.8 + (hash(i + 5) - 0.5) * 0.5 }));
   const peg = ['#cdb8e8', '#ffffff', '#ffd21f', '#e8829c'].map((c) => new THREE.Color(c));
   crowd.forEach((_, i) => pegs.setColorAt(i, peg[i % 4]));
   set.add(pegs);
@@ -132,12 +132,12 @@ export default async function build({ M, set, lamp, coarse, breath }) {
   return {
     shots: [
       { az: -28, el: 27, w: 18.5, h: 9.6, at: [0.4, 0.9, 0.4], turn: 14 },
-      { az: -14, el: 22, w: 13.6, h: 7.4, at: [0.2, 1.0, 0], turn: 10 },
-      { az: -32, el: 26, w: 12.6, h: 8.4, at: [-1.4, 0.9, 0], turn: 14 },
-      { az: 24, el: 24, w: 11.2, h: 7.8, at: [2.6, 1.0, -0.6], turn: -14 },
-      { az: 16, el: 24, w: 11.8, h: 7.8, at: [3.6, 0.8, 1.8], turn: 12 },
-      { az: -24, el: 25, w: 13.0, h: 8.4, at: [1.8, 0.9, -0.2], turn: -14 },
-      { az: -8, el: 13, w: 17.0, h: 11.0, at: [0.4, 2.6, -1.2], turn: 14 },
+      { az: -14, el: 22, w: 16.2, h: 7.4, at: [0, 1.0, 0], turn: 10 },
+      { az: -32, el: 26, w: 15.6, h: 8.4, at: [-0.4, 0.9, 0], turn: 14 },
+      { az: 24, el: 24, w: 12.8, h: 7.8, at: [2.0, 1.0, -0.4], turn: -14 },
+      { az: 16, el: 24, w: 13.6, h: 7.8, at: [2.4, 0.8, 1.2], turn: 12 },
+      { az: -24, el: 25, w: 14.4, h: 8.4, at: [2.3, 0.9, 0.4], turn: -14 },
+      { az: -8, el: 13, w: 18.6, h: 11.0, at: [0.1, 2.8, -1.2], turn: 14 },
     ],
     /** The stop's button: switches one more server off, or on again. */
     act(on) { manual = on; },
@@ -153,7 +153,9 @@ export default async function build({ M, set, lamp, coarse, breath }) {
         n.tag.rotation.y = -0.2;
       });
       pegs.count = Math.round(lerp(S.i === 0 ? PEGS : 7, PEGS, Math.max(S.reached(2), S.i === 0 ? 1 - S.e : 0)));
-      crowd.forEach((c, i) => pegs.userData.put(i, c.x, 0.34 + Math.abs(Math.sin(S.t * 1.6 + i * 1.7)) * 0.07 * idle, c.z));
+      // where the city is the subject, the visitors step out and their requests begin at the balancer
+      const outside = 1 - clamp(S.near(3) + S.near(4) + S.near(5));
+      crowd.forEach((c, i) => pegs.userData.put(i, c.x, 0.34 + Math.abs(Math.sin(S.t * 1.6 + i * 1.7)) * 0.07 * idle, c.z, 0, 0, 0, Math.max(0.001, outside)));
       pegs.instanceMatrix.needsUpdate = true;
 
       /* one server goes by itself; the visitor may switch off another */
@@ -197,7 +199,7 @@ export default async function build({ M, set, lamp, coarse, breath }) {
         const c = crowd[Math.floor(r * 997) % pegs.count];
         const s = alive[Math.floor(hash(i + trip * 3.1) * alive.length)] ?? servers[0];
         home.set(c.x, 0.7, c.z);
-        const way = hasLb ? [home, balancer.top, s.top] : [home, s.top];
+        const way = !hasLb ? [home, s.top] : outside > 0.5 ? [home, balancer.top, s.top] : [balancer.top, s.top];
         const kind = hasQueue && r > 0.8 ? 'job' : hasCache && r < 0.6 ? 'cache' : 'db';
         const goal = kind === 'job' ? p.set(1.5, 0.7, 4.1).clone() : kind === 'cache' ? cache.top : db.top;
         if (kind === 'job') { // left in the queue; nobody waits for it

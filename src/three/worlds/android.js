@@ -2,8 +2,8 @@
 // signal that drops, a security tool, and an update that spreads a few phones at a time.
 import * as THREE from 'three';
 import * as T from '../textures';
-import { at, picture, rbox } from '../models';
-import { card, clamp, handset, hash, label, lerp, makeSparks, many, pop, slab, smooth, v3, words } from '../kit';
+import { at, rbox, roundedShape } from '../models';
+import { card, clamp, handset, hash, label, lerp, makeSparks, many, pop, RoundedBoxGeometry, smooth, v3, words } from '../kit';
 
 const Y = 2.75;
 const GOODS = [['Basmati rice', 42], ['Cooking oil', 18], ['Sugar', 3], ['Black tea', 26], ['Flour', 55], ['Milk powder', 12], ['Salt', 70], ['Red lentils', 31], ['Soap', 48], ['Matches', 90]];
@@ -42,10 +42,12 @@ const recon = (ctx, w, h) => {
 
 export default async function build({ M, set, lamp, coarse, breath }) {
   /* the crowd: a field of phones, one draw for the bodies and one for the screens */
-  const side = coarse ? 13 : 19;
+  const side = coarse ? 13 : 15;
   const N = side * side;
-  const bodies = many(slab(0.74, 1.5, 0.1, 0.1, M.night).geometry, M.night, N);
-  const faces = many(picture(0.66, 1.42, 0.07, M.card).geometry, new THREE.MeshBasicMaterial({ toneMapped: false }), N);
+  const bodies = many(new RoundedBoxGeometry(0.74, 1.5, 0.1, 1, 0.045), M.night, N);
+  const pane = new THREE.ShapeGeometry(roundedShape(0.64, 1.4, 0.07), 3);
+  pane.translate(0, 0, 0.054);
+  const faces = many(pane, new THREE.MeshBasicMaterial({ toneMapped: false }), N);
   bodies.userData.flat = true;
   const field = new THREE.Group();
   field.add(bodies, faces);
@@ -54,7 +56,7 @@ export default async function build({ M, set, lamp, coarse, breath }) {
     const x = (i % side) - (side - 1) / 2;
     const z = Math.floor(i / side) - (side - 1) / 2;
     const scale = 0.72 + hash(i) * 0.6;
-    return { x: x * 1.32 + (hash(i + 50) - 0.5) * 0.3, z: z * 1.32 + (hash(i + 90) - 0.5) * 0.3, scale, r: Math.hypot(x, z) / (side * 0.7), turn: (hash(i + 7) - 0.5) * 0.5, luck: hash(i + 400) };
+    return { x: x * 1.26 + (hash(i + 50) - 0.5) * 0.25, z: z * 1.26 + (hash(i + 90) - 0.5) * 0.3, scale, r: Math.hypot(x, z) / (side * 0.7), turn: (hash(i + 7) - 0.5) * 0.5, luck: hash(i + 400) };
   });
   const old = ['#8bb7b6', '#5f9c9b', '#b4d2d0', '#3f8988'].map((c) => new THREE.Color(c));
   const fresh = new THREE.Color('#ffd21f');
@@ -65,10 +67,10 @@ export default async function build({ M, set, lamp, coarse, breath }) {
 
   /* the family: five real sizes of the same app */
   const family = [
-    { w: 1.5, h: 2.7, x: -3.5, z: 0.9, body: M.crimson, eye: '' },
-    { w: 3.9, h: 2.7, x: 2.75, z: -1.25, body: M.graphite, eye: 'dot' },
-    { w: 1.85, h: 3.95, x: -1.85, z: -0.3, body: M.steel, eye: 'dot' },
-    { w: 1.62, h: 3.4, x: 1.85, z: 1.1, body: M.yellow, eye: 'dot' },
+    { w: 1.5, h: 2.7, x: -4.5, z: 0.7, body: M.crimson, eye: '' },
+    { w: 3.9, h: 2.7, x: 4.7, z: -0.7, body: M.graphite, eye: 'dot' },
+    { w: 1.85, h: 3.95, x: -2.35, z: 0, body: M.steel, eye: 'dot' },
+    { w: 1.62, h: 3.4, x: 2.15, z: 0.8, body: M.yellow, eye: 'dot' },
   ].map((f) => {
     const g = handset(M, { ...f, d: 0.17, r: 0.2, paint: stock, k: 230 });
     set.add(g);
@@ -85,7 +87,7 @@ export default async function build({ M, set, lamp, coarse, breath }) {
   const edge = new THREE.Group();
   edge.add(at(rbox(0.16, 5.1, 0.3, 0.07, M.steel), -1.3, 0, 0), at(rbox(0.16, 5.1, 0.3, 0.07, M.steel), 1.3, 0, 0), at(rbox(2.76, 0.2, 0.3, 0.07, M.steel), 0, 2.5, 0), at(rbox(2.76, 0.2, 0.3, 0.07, M.steel), 0, -2.5, 0));
   list.add(edge);
-  const real = Array.from({ length: 11 }, (_, i) => {
+  const real = Array.from({ length: 10 }, (_, i) => {
     const [name, n] = GOODS[i % GOODS.length];
     const g = card(2.26, 0.46, n < 5 ? M.yellow : M.shell, (ctx, w, h) => { ctx.fillStyle = n < 5 ? '#ffd21f' : '#fff'; ctx.fillRect(0, 0, w, h); T.text(ctx, name, w * 0.06, h * 0.64, { size: h * 0.38, weight: 600 }); T.text(ctx, String(n), w * 0.94, h * 0.64, { size: h * 0.42, weight: 700, align: 'right' }); }, { d: 0.1 });
     list.add(g);
@@ -132,7 +134,7 @@ export default async function build({ M, set, lamp, coarse, breath }) {
     set.add(g);
     return g;
   });
-  const share = ['1%', '10%', '50%', '100%'].map((s) => { const w = words(s, 5, 1.9, { size: 440, wide: true }); set.add(w); return w; });
+  const share = ['1%', '10%', '50%', '100%'].map((s) => { const w = words(s, 7, 2.6, { size: 600, wide: true }); set.add(w); return w; });
 
   const sparks = makeSparks(40);
   set.add(sparks.points);
@@ -141,11 +143,11 @@ export default async function build({ M, set, lamp, coarse, breath }) {
   return {
     shots: [
       { az: -18, el: 15, w: 11, h: 6.8, at: [0, 2.2, 0], turn: 10 },
-      { az: 12, el: 8, w: 10.2, h: 6.2, at: [0.2, 2.1, 0], turn: -12 },
+      { az: 12, el: 8, w: 12.6, h: 6.2, at: [0.7, 2.1, 0], turn: -12 },
       { az: -38, el: 9, w: 6.2, h: 7.4, at: [0, Y, 0], turn: 14, night: 0.6 },
       { az: 18, el: 13, w: 9.6, h: 6.6, at: [0, 2.5, 0], turn: -10 },
       { az: -20, el: 7, w: 7.8, h: 6.4, at: [0.3, Y, 0], turn: 12, night: 0.3 },
-      { az: 0, el: 33, w: 17, h: 12.5, at: [0, 1.0, 0], turn: 16 },
+      { az: 0, el: 36, w: 23, h: 14, at: [0, 1.0, 0], turn: 16 },
     ],
     pose(S) {
       const idle = S.reduced ? 0 : 1;
@@ -161,10 +163,11 @@ export default async function build({ M, set, lamp, coarse, breath }) {
           const order = s.luck * 0.45 + s.r * 0.55;
           const got = last5 > 0.5 ? smooth(0, 0.05, part - order) : 0;
           const up = lerp(-3.2, 0.9 + wave, pop(clamp(crowd * 1.8 - s.r * 0.7))) + got * 0.35;
-          const clear = S.near(0) * Math.max(0, 1 - Math.hypot(s.x, s.z) / 1.9) * -3; // room for the one in front
+          const gone = S.near(0) * (s.z > 1 || Math.hypot(s.x, s.z - 1) < 1.6 ? 1 : 0); // room for the one in front, and the words
+          const full = Math.max(0.001, s.scale * (1 - gone));
           const tip = -0.5 * (1 - last5) - 0.85 * last5;
-          bodies.userData.put(i, s.x, up + clear, s.z, tip, s.turn, 0, s.scale);
-          faces.userData.put(i, s.x, up + clear, s.z, tip, s.turn, 0, s.scale);
+          bodies.userData.put(i, s.x, up, s.z, tip, s.turn, 0, full);
+          faces.userData.put(i, s.x, up, s.z, tip, s.turn, 0, full);
           tint.copy(old[i % 4]).lerp(fresh, got);
           const ping = got * (1 - smooth(0.05, 0.16, part - order));
           faces.setColorAt(i, tint.lerp(flash, ping * 0.8));
@@ -176,7 +179,7 @@ export default async function build({ M, set, lamp, coarse, breath }) {
       share.forEach((w, i) => {
         const now = S.reached(5) > 0.6 ? Math.min(3, Math.floor(spread * 4)) : -1;
         w.visible = i === now;
-        w.position.set(0, 4.6, -5.5);
+        w.position.set(0, 5.4, -8);
         w.rotation.x = -0.3;
         w.material.opacity = smooth(0.6, 1, S.reached(5));
       });
@@ -271,7 +274,7 @@ export default async function build({ M, set, lamp, coarse, breath }) {
       for (let i = 0; i < sparks.count; i++) {
         const t = (S.t * 0.5 + i / sparks.count) % 1;
         p.set(lerp(-1.2, 2.0, t), 1.3 + Math.sin(Math.PI * t) * 1.5, 0.1);
-        sparks.set(i, p, 0.16 * line * Math.sin(Math.PI * t));
+        sparks.set(i, p, 0.3 * line * Math.sin(Math.PI * t));
       }
       sparks.flush();
       lamp.position.set(1.5, 4.5, 3.5);
